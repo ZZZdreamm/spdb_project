@@ -1,11 +1,9 @@
-Limit  (cost=0.28..144.03 rows=10 width=37) (actual time=0.143..0.870 rows=10 loops=1)
-  Buffers: shared hit=234
-  ->  Index Scan using pois_geom_gist on pois  (cost=0.28..29913.62 rows=2081 width=37) (actual time=0.142..0.867 rows=10 loops=1)
-        Order By: (geom <-> '0101000020840800005C8FC2757B91234152B81E85BE131E41'::geometry)
+Limit  (cost=0.28..144.59 rows=10 width=37) (actual time=0.156..0.571 rows=10 loops=1)
+  Buffers: shared hit=569
+  ->  Index Scan using pois_geom_gist on pois  (cost=0.28..28876.67 rows=2001 width=37) (actual time=0.156..0.570 rows=10 loops=1)
+        Order By: (geom <-> '010100002084080000C3F5285CF1832341F6285C8F063C1D41'::geometry)
         Filter: (category = 'restaurant'::text)
-        Rows Removed by Filter: 250
-        Buffers: shared hit=234
-Planning:
-  Buffers: shared hit=31
-Planning Time: 0.157 ms
-Execution Time: 1.042 ms
+        Rows Removed by Filter: 601
+        Buffers: shared hit=569
+Planning Time: 0.041 ms
+Execution Time: 0.579 ms

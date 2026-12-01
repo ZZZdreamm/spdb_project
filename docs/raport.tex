@@ -1,0 +1,194 @@
+% Kompilacja z katalogu docs: latexmk -pdf raport.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[polish]{babel}
+\usepackage{lmodern,booktabs,tabularx,array,geometry,xcolor,fancyhdr,microtype}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
+\usepackage{attachfile2}
+\geometry{margin=22mm,headheight=15pt}
+\definecolor{navy}{HTML}{203E56}
+\definecolor{teal}{HTML}{137E73}
+\definecolor{orange}{HTML}{AD551C}
+\pagestyle{fancy}\fancyhf{}\lhead{SPDB \enspace / \enspace Przestrzenne bazy danych}\rhead{Warszawa · OSM}\cfoot{\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.2}
+\newcommand{\plik}[1]{\path{#1}}
+\newcommand{\tyt}[1]{\clearpage\section{#1}}
+\hypersetup{pdftitle={Wydajność zapytań przestrzennych na danych OpenStreetMap},pdfauthor={Projekt SPDB},pdflang={pl-PL}}
+\begin{document}
+{\color{teal}\sffamily\bfseries PROJEKT 7 \quad / \quad DOKUMENTACJA KOŃCOWA}\par
+{\huge\bfseries\color{navy} Wydajność zapytań przestrzennych na danych OpenStreetMap}\par
+{\large PostgreSQL z PostGIS, MySQL i MongoDB}\par
+\section{Cel i zakres porównania}
+Badano, jak zmienia się czas odpowiedzi trzech systemów, gdy rośnie zbiór obiektów mapy Warszawy. Czternaście zapytań obejmuje siedem typów operacji. Każdy silnik otrzymał te same obiekty źródłowe, lokalizacje i parametry. Miarą wydajności był czas od wysłania zapytania przez klienta do odebrania całego wyniku.
+
+W pełnej skali z podstawowymi indeksami PostGIS uzyskał najkrótszy czas w 13 z 14 zapytań. MySQL wygrywał we wszystkich czterech skalach przy wyszukiwaniu budynków zawartych w obszarze zagospodarowania terenu. Największą różnicę zaobserwowano przy liczeniu punktów wewnątrz poszczególnych budynków. Przyczyny obu wyników widać w planach wykonania (rozdział~\ref{plany}).
+
+\subsection*{Środowisko i protokół}
+\begin{tabularx}{\linewidth}{@{}l X@{}}\toprule
+System & Konfiguracja użyta w pomiarach \\ \midrule
+PostgreSQL 17.5 & PostGIS 3.5.2, bufory współdzielone 2 GiB, pamięć robocza 64 MiB, do dwóch procesów pomocniczych na operację równoległą.\\
+MySQL 8.4.13 & InnoDB, pula buforów 2 GiB.\\
+MongoDB 9.0.8 & WiredTiger, pamięć podręczna 2 GiB, klient PyMongo 4.20.1.\\ \bottomrule
+\end{tabularx}
+
+Pomiary wykonano kolejno na jednym komputerze z procesorem Intel Core i7-11800H, 16 procesorami logicznymi i 31\,728 MiB RAM. Klienci łączyli się lokalnie przez TCP. Silniki SQL działały w Dockerze, MongoDB jako proces lokalny. Mierzone tabele i indeksy PostgreSQL znajdowały się na SSD, a nieaktywne skale i katalog roboczy na \texttt{tmpfs}. MySQL używał SSD. Badanie dotyczy odczytu po rozgrzaniu pamięci podręcznej.
+
+Dla każdej kombinacji zapytania i skali wykonano trzy przebiegi. W każdym użyto 20 zestawów parametrów, po jednym wykonaniu rozgrzewającym i trzech mierzonych na zestaw. Wariant bez dodatkowych indeksów objął pierwsze 10 zestawów. Wynik w tabelach to mediana z trzech średnich czasów przebiegów (\texttt{runmed\_ms}). W podstawowym wariancie każda taka wartość obejmuje 180 pomiarów. PostgreSQL dostarczył 21\,420 pomiarów, MySQL i MongoDB po 11\,340. Żadne zapytanie nie przekroczyło limitu 120 s.
+
+\tyt{Dane i schemat logiczny}
+Źródłem był eksport OpenStreetMap dla województwa mazowieckiego udostępniony przez Geofabrik. Skrypt \plik{common/prepare_data.sh} wybiera obiekty z prostokąta o długości geograficznej od 20,85 do 21,27°E i szerokości od 52,09 do 52,37°N. Geometrie zapisano jako WKT w polskim układzie metrycznym EPSG:2180. Spośród 536\,143 obszarów z CSV odrzucono 50 o niepoprawnej geometrii. Do pełnej skali trafiło łącznie \textbf{974\,716 obiektów}.
+
+\begin{tabularx}{\linewidth}{@{}l l X r@{}}\toprule
+Zbiór & Geometria & Znaczenie i pola dziedzinowe & CSV [MiB]\\ \midrule
+\texttt{pois} & punkt & Punkty użyteczności publicznej, np. szkoła, restauracja lub apteka. \texttt{category} przechowuje tag \texttt{amenity}. & 5,1\\
+\texttt{roads} & linia łamana & Odcinki dróg. \texttt{highway} określa klasę drogi według OSM. & 78,1\\
+\texttt{areas} & (multi)wielokąt & Budynki i tereny. \texttt{kind} oznacza typ tagu (np. \texttt{building}, \texttt{landuse}), a \texttt{subtype} jego wartość. & 240,8\\ \bottomrule
+\end{tabularx}
+
+\textbf{Pola wspólne.} Lokalny identyfikator \texttt{id} rozróżnia obiekty wewnątrz zbioru. \texttt{osm\_id} zachowuje identyfikator źródłowy, \texttt{name} nazwę, a \texttt{geom} geometrię. Związek między budynkiem a punktem wynika z położenia. Zapytanie odtwarza go predykatem przestrzennym, np. \texttt{ST\_Contains}, bez klucza obcego.
+
+\textbf{Odwzorowanie fizyczne.} PostgreSQL używa trzech tabel z typami \texttt{geometry(Point,2180)}, \texttt{geometry(LineString,2180)} i \texttt{geometry(}\allowbreak\texttt{MultiPolygon,2180)}. MySQL używa odpowiednio \texttt{POINT}, \texttt{LINESTRING} i \texttt{GEOMETRY} z SRID 2180. MongoDB ma trzy kolekcje, identyfikator \texttt{\_id} oraz geometrie GeoJSON w EPSG:4326. Dla punktów i dróg przechowuje też \texttt{wkb2180}, a dla obszarów \texttt{area\_m2}, pole obliczone przy imporcie w EPSG:2180.
+
+\subsection*{Skalowanie zbioru}
+Kolumna pomocnicza \texttt{bucket} w plikach CSV powstaje jako reszta z dzielenia CRC32 identyfikatora OSM przez 100. Dla skali $S$ wybiera się wiersze z \texttt{bucket} $<S$. Podzbiory są zagnieżdżone. W repozytorium liczności i sumy kontrolne wejściowych CSV zapisano w \plik{data/processed/MANIFEST.txt}, a parametry zapytań w \plik{params/params.json}.
+
+\begin{center}\begin{tabular}{rrrr}\toprule
+Skala & Punkty & Drogi & Poprawne obszary\\ \midrule
+10\% & 6\,819 & 37\,158 & 53\,413\\
+25\% & 17\,145 & 92\,152 & 134\,356\\
+50\% & 34\,493 & 184\,799 & 268\,714\\
+100\% & 69\,008 & 369\,615 & 536\,093\\ \bottomrule
+\end{tabular}\end{center}
+Źródło danych: © autorzy OpenStreetMap, licencja ODbL. \url{https://www.openstreetmap.org/copyright}
+
+\tyt{Indeksy i zajętość pamięci dyskowej}
+Wariant \texttt{idx} zawiera podstawowe indeksy przestrzenne i atrybutowe. Wariant \texttt{noidx} ma te same dane co skala 10\%. Wariant \texttt{comp} w PostgreSQL dodaje indeksy złożone w każdej z czterech skal.
+
+\begin{tabularx}{\linewidth}{@{}l X X@{}}\toprule
+Silnik & Indeks przestrzenny & Indeksy nieprzestrzenne w wariancie podstawowym\\ \midrule
+PostGIS & GiST na \texttt{geom} w każdej tabeli. Służy do filtrowania po obwiedniach i do uporządkowanego odczytu najbliższych obiektów operatorem \texttt{<->}. & B-tree na \texttt{pois.category} i \texttt{areas.kind} oraz indeksy kluczy głównych \texttt{id}.\\
+MySQL & \texttt{SPATIAL INDEX} (R-drzewo) na \texttt{geom} w każdej tabeli InnoDB. & Indeksy B-tree na kategorii punktu i rodzaju obszaru oraz klucz główny na \texttt{id}.\\
+MongoDB & Indeks \texttt{2dsphere} na \texttt{geom} w każdej kolekcji. Wyszukiwanie sąsiadów operatorem \texttt{\$geoNear} korzysta z tego indeksu. & Indeksy jednopolowe na \texttt{category} i \texttt{kind} we właściwych kolekcjach oraz indeks identyfikatora \texttt{\_id}.\\ \bottomrule
+\end{tabularx}
+
+W wariancie \texttt{noidx} importer PostgreSQL pomija również klucze główne. MySQL zachowuje klucz główny, a MongoDB indeks \texttt{\_id}. W PostgreSQL rozszerzenie \texttt{btree\_gist} pozwala dodać w wariancie \texttt{comp} indeksy GiST na parach \texttt{(category, geom)} dla punktów i \texttt{(kind, geom)} dla obszarów. Planer może skorzystać z warunku atrybutowego i położenia w tym samym indeksie.
+
+\subsection*{Rozmiary w pełnej skali}
+\begin{center}\begin{tabular}{llrr}\toprule
+Silnik & Wariant & Dane [MiB] & Indeksy [MiB]\\ \midrule
+PostGIS & podstawowy & 227,3 & 65,1\\
+PostGIS & złożony & 227,3 & 109,9\\
+MySQL & podstawowy & 211,8 & 14,0\\
+MongoDB & podstawowy & 208,5 & 34,4\\ \bottomrule
+\end{tabular}\end{center}
+W PostgreSQL dwa dodatkowe indeksy kosztowały 44,8 MiB. MongoDB podaje przydzieloną przestrzeń kolekcji WiredTiger oraz sumę rozmiarów indeksów. Dla MySQL wykorzystano \texttt{data\_length} i \texttt{index\_length} z \texttt{information\_schema.tables}. Ta druga wartość może pomijać indeksy przestrzenne, co ogranicza porównanie między silnikami. Dane źródłowe tabeli znajdują się w plikach \plik{sizes.csv} w katalogach wyników.
+
+\tyt{Zapytania i skrypty wykonawcze}
+Wspólne parametry obejmują punkt, odcinek o długości około 500 m, kwadraty o bokach 1 i 4 km oraz rzeczywisty obszar zagospodarowania terenu. Poniżej podano wynik, jaki ma zwrócić każde zapytanie.
+\begin{tabularx}{\linewidth}{@{}l l X@{}}\toprule
+ID & Typ & Treść zapytania testowego\\ \midrule
+Q1a & punktowe & Obszary zawierające zadany punkt.\\
+Q1b & bliskość punktu & Drogi w odległości do 5 m od punktu.\\
+Q2a & przecięcie & Drogi przecinające odcinek.\\
+Q2b & przecięcie & Obszary mające część wspólną z kwadratem o boku 1 km.\\
+Q3a & zawieranie & Punkty w kwadracie o boku 4 km.\\
+Q3b & zawieranie & Budynki zawarte w zadanym obszarze zagospodarowania.\\
+Q4a & sąsiedzi & Dziesięć najbliższych restauracji i ich odległości.\\
+Q4b & sąsiedzi & Restauracje w promieniu 500 m.\\
+Q5a & pole & Liczba i suma pól budynków zawartych w kwadracie o boku 4 km.\\
+Q5b & pole & Dziesięć największych budynków według pola.\\
+Q6 & odległość & Drogi w odległości do 1 km od punktu, rosnąco według odległości.\\
+Q7a & korelacja & Dla każdej szkoły z dużego kwadratu: liczba restauracji w promieniu 300 m.\\
+Q7b & korelacja & Dla każdej apteki z dużego kwadratu: najbliższa droga i odległość.\\
+Q7c & korelacja & Dla każdego budynku z małego kwadratu: liczba punktów wewnątrz, również zero.\\ \bottomrule
+\end{tabularx}
+
+\subsection*{Wykonanie na załadowanych bazach}
+Pełne skrypty wykorzystane w pomiarach są załącznikami PDF oraz częścią archiwum dokumentacji:
+\textattachfile{../postgres/queries.sql}{\textbf{PostGIS (SQL dla psql)}},
+\textattachfile{../mysql/queries.sql}{\textbf{MySQL (SQL)}},
+\textattachfile{../mongodb/queries.py}{\textbf{MongoDB (MQL przez PyMongo)}}.
+Polecenia poniżej wykonuje się z katalogu głównego projektu po imporcie danych przez odpowiedni skrypt \texttt{01\_load}. Skrypty SQL zawierają przykładowe parametry do ręcznego uruchomienia. Skrypty pomiarowe podstawiają zestawy z \plik{params/params.json}.
+\begin{verbatim}
+docker exec -i spdb_postgres psql -U postgres -d spdb < postgres/queries.sql
+docker exec -i spdb_mysql mysql -uroot -pspdb < mysql/queries.sql
+python mongodb/queries.py Q7c --scale s100 --param-idx 0
+\end{verbatim}
+MySQL w zapytaniach odległościowych najpierw filtruje obwiednie, a następnie sprawdza dokładną odległość. W Q7b ogranicza kandydatów do okna wokół apteki o półboku 500 m. W MongoDB Q7 obejmuje pracę klienta. Bez indeksu część obliczeń odległości przejmuje Shapely. Warianty mogą więc różnić się także algorytmem i kosztem transferu.
+\tyt{Plany wykonania}\label{plany}
+Dla pierwszego zestawu parametrów, pełnej skali i podstawowych indeksów zapisano rzeczywiste plany wszystkich 14 zapytań w każdym silniku. PostgreSQL ma ponadto 14 planów dla indeksów złożonych. Tabela pokazuje kolejność głównych operacji w siedmiu wybranych planach \texttt{EXPLAIN (ANALYZE, BUFFERS)}. Czasy pochodzą z jednego wykonania na serwerze. W kolejnym rozdziale zestawiono pomiary klienta dla wszystkich lokalizacji.
+
+\begin{tabularx}{\linewidth}{@{}l X r@{}}\toprule
+ID & Przebieg wykonania w PostGIS (od odczytu do wyniku) & Czas [ms]\\ \midrule
+Q1a & \texttt{Index Scan} po GiST obszarów, test zawierania punktu, 2 wyniki. & 0,063\\
+Q2a & \texttt{Index Scan} po GiST dróg, dokładny test przecięcia odcinka, 23 drogi. & 0,466\\
+Q3b & Dwa \texttt{Bitmap Index Scan}: 605 kandydatów z GiST i 332\,006 wpisów indeksu rodzaju. \texttt{BitmapAnd}, odczyt tabeli, test zawierania, 47 budynków. & 6,804\\
+Q4a & \texttt{Index Scan} GiST według odległości, filtr kategorii, \texttt{Limit 10}. Filtr odrzucił 601 punktów innych kategorii. & 0,579\\
+Q5b & Równoległy skan indeksu rodzaju obszaru, obliczenie pól, sortowanie, \texttt{Gather Merge} i \texttt{Limit 10}. & 64,857\\
+Q6 & Skan bitmapowy indeksu GiST, równoległy odczyt dróg, filtr odległości i sortowanie. \texttt{Gather Merge} zwrócił 5\,954 drogi. & 22,079\\
+Q7c & \texttt{BitmapAnd} i filtr okna wybrały 252 budynki. \texttt{Nested Loop Left Join} wykonał 252 wyszukania punktów po GiST. \texttt{HashAggregate} zliczył punkty dla każdego budynku. & 9,746\\ \bottomrule
+\end{tabularx}
+
+\subsection*{Co wyjaśniają plany innych silników?}
+W Q3b MySQL przeszedł bezpośrednio po indeksie przestrzennym: odczytał 605 kandydatów, po filtrze zwrócił 47 budynków i zakończył pracę w około 3,42 ms. PostgreSQL dla tego samego obszaru poświęcił około 5,76 ms na sam skan indeksu rodzaju budynku. To przykład planu, w którym dołączenie drugiego indeksu kosztowało więcej niż bezpośrednia weryfikacja kandydatów.
+
+W Q7c MySQL przeskanował 536\,093 wpisy po indeksie rodzaju i dopiero potem wybrał 252 budynki. Ten krok zajął około 1\,766 ms z 1\,778 ms całego planu. MongoDB zbadał 1\,377 dokumentów podczas wyboru budynków. Klient wykonał następnie osobne zliczenie punktów dla każdego budynku. Zapisany plan MongoDB obejmuje zapytanie zewnętrzne i reprezentatywne zapytanie wewnętrzne dla pierwszego obiektu.
+
+Pełne drzewa są w \plik{results/<silnik>/plans/}. Przykładowo \plik{Q7c_s100.txt} odpowiada zapytaniu Q7c, a \plik{Q4a_s100_comp.txt} wariantowi złożonemu w PostgreSQL. MySQL zapisał wynik \texttt{EXPLAIN ANALYZE}, a MongoDB wynik polecenia \texttt{explain} z poziomem \texttt{executionStats}.
+
+\tyt{Wyniki i skalowalność}
+Tabela przedstawia czasy w milisekundach dla indeksów podstawowych. W każdej skali PG oznacza PostGIS, MY oznacza MySQL, a MG oznacza MongoDB. Zaokrąglenie do dwóch miejsc zachowuje różnice dla czasów poniżej milisekundy.
+\begin{center}\small\setlength{\tabcolsep}{3.5pt}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}l rrr @{\hspace{8pt}} rrr @{\hspace{8pt}} rrr @{\hspace{8pt}} rrr@{}}\toprule
+& \multicolumn{3}{c}{10\%} & \multicolumn{3}{c}{25\%} & \multicolumn{3}{c}{50\%} & \multicolumn{3}{c}{100\%}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}
+ID & PG & MY & MG & PG & MY & MG & PG & MY & MG & PG & MY & MG\\ \midrule
+Q1a & 0,25 & 0,28 & 1,24 & 0,21 & 0,33 & 1,51 & 0,23 & 0,34 & 1,82 & 0,20 & 0,53 & 2,52 \\
+Q1b & 0,10 & 0,31 & 1,41 & 0,12 & 0,30 & 1,52 & 0,17 & 0,38 & 1,63 & 0,11 & 0,40 & 1,89 \\
+Q2a & 0,19 & 0,42 & 1,66 & 0,29 & 0,57 & 1,98 & 0,40 & 0,90 & 2,34 & 0,59 & 1,35 & 3,41 \\
+Q2b & 0,54 & 1,83 & 8,11 & 1,20 & 3,94 & 16,71 & 2,32 & 7,03 & 28,08 & 4,04 & 11,55 & 49,35 \\
+Q3a & 1,66 & 6,03 & 9,54 & 4,45 & 12,25 & 18,82 & 8,92 & 20,02 & 35,05 & 15,63 & 34,15 & 62,91 \\
+Q3b & 4,97 & 2,24 & 13,24 & 11,61 & 4,25 & 23,68 & 22,07 & 7,28 & 42,00 & 46,97 & 13,17 & 71,23 \\
+Q4a & 0,67 & 1,84 & 18,78 & 0,66 & 3,50 & 20,29 & 0,55 & 6,50 & 22,22 & 0,66 & 11,69 & 23,25 \\
+Q4b & 0,12 & 0,43 & 1,64 & 0,14 & 0,62 & 2,19 & 0,13 & 0,98 & 2,95 & 0,23 & 1,91 & 4,61 \\
+Q5a & 2,71 & 7,41 & 113,61 & 8,15 & 18,89 & 284,35 & 12,58 & 35,34 & 565,05 & 23,59 & 64,64 & 1056,89 \\
+Q5b & 22,93 & 110,72 & 87,36 & 29,20 & 291,88 & 218,33 & 36,43 & 586,09 & 442,77 & 58,26 & 1081,40 & 863,86 \\
+Q6 & 0,89 & 11,59 & 11,93 & 3,08 & 25,07 & 24,53 & 5,32 & 49,29 & 45,85 & 9,63 & 90,41 & 86,33 \\
+Q7a & 0,37 & 4,69 & 5,24 & 0,53 & 27,48 & 14,04 & 1,28 & 132,63 & 38,59 & 3,24 & 462,27 & 87,87 \\
+Q7b & 0,55 & 9,72 & 15,28 & 0,88 & 60,31 & 64,54 & 1,67 & 216,52 & 190,10 & 4,39 & 915,45 & 751,62 \\
+Q7c & 0,98 & 160,21 & 97,31 & 2,15 & 471,51 & 244,97 & 4,04 & 895,29 & 491,62 & 7,20 & 1905,38 & 1008,12 \\
+\bottomrule\end{tabular}}\end{center}
+
+\subsection*{Wzrost zbioru a koszt wyszukania sąsiadów}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=.90\linewidth,height=6.1cm,xlabel={Udział danych [\%]},ylabel={Czas Q4a [ms]},xtick={10,25,50,100},ymin=0,ymax=26,grid=major,grid style={gray!18},legend pos=north west,legend columns=3,legend style={font=\small,draw=none}]
+\addplot[navy,thick,mark=*] coordinates {(10,.67)(25,.66)(50,.55)(100,.66)};
+\addplot[orange,thick,mark=square*] coordinates {(10,1.84)(25,3.50)(50,6.50)(100,11.69)};
+\addplot[teal,thick,mark=triangle*] coordinates {(10,18.78)(25,20.29)(50,22.22)(100,23.25)};
+\legend{PostGIS,MySQL,MongoDB}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+W PostGIS czas wyszukania dziesięciu najbliższych restauracji utrzymał się w pobliżu 0,7 ms. Skan GiST czytał punkty w kolejności odległości i kończył się po znalezieniu dziesięciu restauracji. W MySQL czas wzrósł 6,34 razy: w planie pełnej skali silnik pobrał po indeksie kategorii 2\,041 restauracji i posortował kandydatów według odległości. W MongoDB czas wzrósł 1,24 razy, przy wyższym czasie początkowym.
+
+\tyt{Wpływ indeksów, poprawność i wnioski}
+\subsection*{Które indeksy zmieniły koszt zapytania?}
+W Q1a, przy 10\% danych, czas wyszukania obszarów dla punktu spadł po dodaniu indeksów z 22,48 do 0,25 ms w PostGIS, ze 165 do 0,28 ms w MySQL i z około 1\,619 do 1,24 ms w MongoDB. Są to wartości raportu dla całych wariantów: seria bez indeksów obejmowała 10 zestawów, a z indeksami 20. Porównanie sparowane na pierwszych dziesięciu zestawach przedstawia wykres \plik{results/charts/04-index-effects.png}.
+
+Na pełnych danych złożony GiST poprawił Q4a z 0,66 do 0,30 ms. W zapisie planu podstawowego dla pierwszego punktu występuje 569 trafień w bufory; z indeksem \texttt{(category, geom)} odnotowano 18. Dla zapytań o pole dodatkowy indeks dał niewielką zmianę: w Q5a 23,59 wobec 23,06 ms, a w Q5b 58,26 wobec 60,59 ms. Q5b wymaga ustalenia pola i kolejności budynków w całym zbiorze. W SQL pole jest obliczane podczas zapytania, podczas gdy MongoDB sortuje po polu obliczonym przy imporcie. Wyniki Q5 opisują koszt tak zaimplementowanej operacji w każdym silniku.
+
+\subsection*{Dlaczego największa różnica dotyczy korelacji?}
+W Q7c na pełnych danych mediany średnich wyniosły 7,20 ms w PostGIS, 1\,905,38 ms w MySQL i 1\,008,12 ms w MongoDB. Różnica między silnikami SQL powtórzyła się we wszystkich przebiegach: średnie PostGIS mieściły się między 6,99 a 7,24 ms, a MySQL między 1\,752 a 1\,921 ms. Plan opisany w rozdziale~\ref{plany} pokazuje koszt wyboru budynków w MySQL. W MongoDB wzrost liczby budynków w oknie zwiększał także liczbę wywołań między klientem a serwerem.
+
+\subsection*{Kontrola wyników i granice interpretacji}
+Dla pierwszego powtórzenia pierwszego przebiegu porównano liczby wierszy w wariancie podstawowym: 14 zapytań $\times$ 4 skale $\times$ 20 zestawów. Wyniki PostgreSQL i MySQL miały jednakowe liczności we wszystkich 1\,120 przypadkach. MongoDB różnił się w 58 przypadkach: 56 dla Q6 (próg 1 km) i dwa dla Q4b (próg 500 m). Obserwacja jest zgodna z różnicą między odległością sferyczną a planarną przy granicy promienia. Kontrola liczności pozostawia otwartą zgodność identyfikatorów, wartości pól i odległości. Dotyczy to również Q7, w którym wiersz reprezentuje obiekt zewnętrzny, a obliczony wynik jest osobną kolumną.
+
+Badanie dotyczy rozgrzanej pamięci, jednego obszaru geograficznego i obsługi zapytań kolejno. Najbardziej powtarzalny wniosek dotyczy sposobu dostępu do danych: uporządkowany skan przestrzenny PostGIS był skuteczny w wyszukiwaniu sąsiadów, a MySQL bardzo dobrze obsłużył zawieranie w Q3b. Przewaga zależała od selektywności okna, planu i liczby odwołań do serwera.
+
+\small\textbf{Materiały do weryfikacji.} Katalogi \plik{results/postgres}, \plik{results/mysql} i \plik{results/mongodb} zawierają surowe pomiary, statystyki, metadane środowiska i plany. Skrypty \plik{common/summarize.py} i \plik{common/report.py} przeliczają zestawienie. Rozrzut średnich między przebiegami, percentyle i liczby przekroczeń limitu zapisano w \plik{summary.csv} dla każdego silnika.
+\end{document}

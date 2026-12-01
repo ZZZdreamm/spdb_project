@@ -1,0 +1,7 @@
+Index Scan using pois_cat_geom_gist on pois  (cost=0.41..205.81 rows=1 width=21) (actual time=0.061..0.109 rows=4 loops=1)
+  Index Cond: ((category = 'restaurant'::text) AND (geom && st_expand('010100002084080000C3F5285CF1832341F6285C8F063C1D41'::geometry, '500'::double precision)))
+  Filter: st_dwithin(geom, '010100002084080000C3F5285CF1832341F6285C8F063C1D41'::geometry, '500'::double precision)
+  Rows Removed by Filter: 4
+  Buffers: shared hit=14
+Planning Time: 0.143 ms
+Execution Time: 0.119 ms

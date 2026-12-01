@@ -1,0 +1,8 @@
+Limit  (cost=0.28..135.92 rows=10 width=37) (actual time=0.135..0.177 rows=10 loops=1)
+  Buffers: shared hit=18
+  ->  Index Scan using pois_cat_geom_gist on pois  (cost=0.28..28267.86 rows=2084 width=37) (actual time=0.135..0.175 rows=10 loops=1)
+        Index Cond: (category = 'restaurant'::text)
+        Order By: (geom <-> '010100002084080000C3F5285CF1832341F6285C8F063C1D41'::geometry)
+        Buffers: shared hit=18
+Planning Time: 0.076 ms
+Execution Time: 0.189 ms

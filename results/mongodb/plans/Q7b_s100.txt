@@ -1,0 +1,759 @@
+[
+  {
+    "explainVersion": "1",
+    "queryPlanner": {
+      "namespace": "s100.pois",
+      "parsedQuery": {
+        "$and": [
+          {
+            "category": {
+              "$eq": "pharmacy"
+            }
+          },
+          {
+            "geom": {
+              "$geoWithin": {
+                "$geometry": {
+                  "type": "Polygon",
+                  "coordinates": [
+                    [
+                      [
+                        20.908379635058747,
+                        52.3070183828532
+                      ],
+                      [
+                        20.96703133297724,
+                        52.30605589832948
+                      ],
+                      [
+                        20.968626918206297,
+                        52.342007307235846
+                      ],
+                      [
+                        20.909927715700917,
+                        52.3429710331692
+                      ],
+                      [
+                        20.908379635058747,
+                        52.3070183828532
+                      ]
+                    ]
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "indexFilterSet": false,
+      "queryHash": "E898ADE0",
+      "planCacheShapeHash": "E898ADE0",
+      "planCacheKey": "4B51F79C",
+      "optimizationTimeMillis": 9,
+      "optimizationTimeMicros": 9895,
+      "optimizedPipeline": true,
+      "maxIndexedOrSolutionsReached": false,
+      "maxIndexedAndSolutionsReached": false,
+      "maxScansToExplodeReached": false,
+      "prunedSimilarIndexes": false,
+      "winningPlan": {
+        "isCached": false,
+        "stage": "PROJECTION_SIMPLE",
+        "transformBy": {
+          "_id": true,
+          "geom": true,
+          "wkb2180": true
+        },
+        "inputStage": {
+          "stage": "FETCH",
+          "filter": {
+            "geom": {
+              "$geoWithin": {
+                "$geometry": {
+                  "type": "Polygon",
+                  "coordinates": [
+                    [
+                      [
+                        20.908379635058747,
+                        52.3070183828532
+                      ],
+                      [
+                        20.96703133297724,
+                        52.30605589832948
+                      ],
+                      [
+                        20.968626918206297,
+                        52.342007307235846
+                      ],
+                      [
+                        20.909927715700917,
+                        52.3429710331692
+                      ],
+                      [
+                        20.908379635058747,
+                        52.3070183828532
+                      ]
+                    ]
+                  ]
+                }
+              }
+            }
+          },
+          "nss": "s100.pois",
+          "inputStage": {
+            "stage": "IXSCAN",
+            "nss": "s100.pois",
+            "keyPattern": {
+              "category": 1
+            },
+            "indexName": "category_1",
+            "isMultiKey": false,
+            "multiKeyPaths": {
+              "category": []
+            },
+            "isUnique": false,
+            "isSparse": false,
+            "isPartial": false,
+            "indexVersion": 2,
+            "direction": "forward",
+            "indexBounds": {
+              "category": [
+                "[\"pharmacy\", \"pharmacy\"]"
+              ]
+            }
+          }
+        }
+      },
+      "rejectedPlans": [
+        {
+          "isCached": false,
+          "stage": "PROJECTION_SIMPLE",
+          "transformBy": {
+            "_id": true,
+            "geom": true,
+            "wkb2180": true
+          },
+          "inputStage": {
+            "stage": "FETCH",
+            "filter": {
+              "$and": [
+                {
+                  "geom": {
+                    "$geoWithin": {
+                      "$geometry": {
+                        "type": "Polygon",
+                        "coordinates": [
+                          [
+                            [
+                              20.908379635058747,
+                              52.3070183828532
+                            ],
+                            [
+                              20.96703133297724,
+                              52.30605589832948
+                            ],
+                            [
+                              20.968626918206297,
+                              52.342007307235846
+                            ],
+                            [
+                              20.909927715700917,
+                              52.3429710331692
+                            ],
+                            [
+                              20.908379635058747,
+                              52.3070183828532
+                            ]
+                          ]
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "category": {
+                    "$eq": "pharmacy"
+                  }
+                }
+              ]
+            },
+            "nss": "s100.pois",
+            "inputStage": {
+              "stage": "IXSCAN",
+              "nss": "s100.pois",
+              "keyPattern": {
+                "geom": "2dsphere"
+              },
+              "indexName": "geom_2dsphere",
+              "isMultiKey": false,
+              "multiKeyPaths": {
+                "geom": []
+              },
+              "isUnique": false,
+              "isSparse": false,
+              "isPartial": false,
+              "indexVersion": 2,
+              "direction": "forward",
+              "indexBounds": {
+                "geom": [
+                  "[5116089176692883456, 5116089176692883456]",
+                  "[5120592776320253952, 5120592776320253952]",
+                  "[5123970476040781824, 5123970476040781824]",
+                  "[5124726940040691712, 5124726940040691712]",
+                  "[5124731338087202816, 5124731338087202816]",
+                  "[5124733674549411841, 5124733708909150207]",
+                  "[5124733708909150209, 5124733743268888575]",
+                  "[5124733743268888576, 5124733743268888576]",
+                  "[5124733811988365312, 5124733811988365312]",
+                  "[5124734636622086144, 5124734636622086144]",
+                  "[5124744532226736128, 5124744532226736128]",
+                  "[5124753500118450177, 5124753534478188543]",
+                  "[5124753534478188544, 5124753534478188544]",
+                  "[5124753534478188545, 5124753568837926911]",
+                  "[5124753603197665280, 5124753603197665280]",
+                  "[5124753637557403649, 5124753671917142015]",
+                  "[5124753671917142016, 5124753671917142016]",
+                  "[5124753683369689089, 5124753683371786239]",
+                  "[5124753683371786240, 5124753683371786240]",
+                  "[5124753683375980544, 5124753683375980544]",
+                  "[5124753683392757760, 5124753683392757760]",
+                  "[5124753683459866624, 5124753683459866624]",
+                  "[5124753683728302080, 5124753683728302080]",
+                  "[5124753684802043904, 5124753684802043904]",
+                  "[5124753689097011200, 5124753689097011200]",
+                  "[5124754427831386112, 5124754427831386112]",
+                  "[5124754702709293056, 5124754702709293056]",
+                  "[5124754908867723264, 5124754908867723264]",
+                  "[5124754908867723265, 5124754943227461631]",
+                  "[5124755011946938369, 5124755046306676735]",
+                  "[5124755046306676736, 5124755046306676736]",
+                  "[5124755046306676737, 5124755080666415103]",
+                  "[5124755080666415105, 5124755115026153471]",
+                  "[5124755115026153473, 5124755252465106943]",
+                  "[5124755252465106944, 5124755252465106944]",
+                  "[5124755252465106945, 5124755389904060415]",
+                  "[5124755389904060417, 5124755424263798783]",
+                  "[5124755424263798785, 5124755458623537151]",
+                  "[5124755458623537152, 5124755458623537152]",
+                  "[5124755458623537153, 5124755467213471743]",
+                  "[5124755467213471745, 5124755475803406335]",
+                  "[5124755475803406336, 5124755475803406336]",
+                  "[5124755501573210113, 5124755510163144703]",
+                  "[5124755510163144704, 5124755510163144704]",
+                  "[5124757726366269440, 5124757726366269440]",
+                  "[5124762124412780544, 5124762124412780544]",
+                  "[5124814900970913792, 5124814900970913792]",
+                  "[5134103575202365440, 5134103575202365440]"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "executionStats": {
+      "executionSuccess": true,
+      "nReturned": 15,
+      "executionTimeMillis": 10,
+      "executionTimeMicros": 10275,
+      "totalKeysExamined": 681,
+      "totalDocsExamined": 681,
+      "executionStages": {
+        "isCached": false,
+        "stage": "PROJECTION_SIMPLE",
+        "nReturned": 15,
+        "executionTimeMillisEstimate": 0,
+        "works": 683,
+        "advanced": 15,
+        "needTime": 666,
+        "needYield": 0,
+        "saveState": 1,
+        "restoreState": 1,
+        "isEOF": 1,
+        "transformBy": {
+          "_id": true,
+          "geom": true,
+          "wkb2180": true
+        },
+        "inputStage": {
+          "stage": "FETCH",
+          "filter": {
+            "geom": {
+              "$geoWithin": {
+                "$geometry": {
+                  "type": "Polygon",
+                  "coordinates": [
+                    [
+                      [
+                        20.908379635058747,
+                        52.3070183828532
+                      ],
+                      [
+                        20.96703133297724,
+                        52.30605589832948
+                      ],
+                      [
+                        20.968626918206297,
+                        52.342007307235846
+                      ],
+                      [
+                        20.909927715700917,
+                        52.3429710331692
+                      ],
+                      [
+                        20.908379635058747,
+                        52.3070183828532
+                      ]
+                    ]
+                  ]
+                }
+              }
+            }
+          },
+          "nReturned": 15,
+          "executionTimeMillisEstimate": 0,
+          "works": 683,
+          "advanced": 15,
+          "needTime": 666,
+          "needYield": 0,
+          "saveState": 1,
+          "restoreState": 1,
+          "isEOF": 1,
+          "nss": "s100.pois",
+          "docsExamined": 681,
+          "alreadyHasObj": 0,
+          "inputStage": {
+            "stage": "IXSCAN",
+            "nReturned": 681,
+            "executionTimeMillisEstimate": 0,
+            "works": 682,
+            "advanced": 681,
+            "needTime": 0,
+            "needYield": 0,
+            "saveState": 1,
+            "restoreState": 1,
+            "isEOF": 1,
+            "nss": "s100.pois",
+            "keyPattern": {
+              "category": 1
+            },
+            "indexName": "category_1",
+            "isMultiKey": false,
+            "multiKeyPaths": {
+              "category": []
+            },
+            "isUnique": false,
+            "isSparse": false,
+            "isPartial": false,
+            "indexVersion": 2,
+            "direction": "forward",
+            "indexBounds": {
+              "category": [
+                "[\"pharmacy\", \"pharmacy\"]"
+              ]
+            },
+            "keysExamined": 681,
+            "seeks": 1,
+            "dupsTested": 0,
+            "dupsDropped": 0,
+            "peakTrackedMemBytes": 0
+          }
+        }
+      }
+    },
+    "queryShapeHash": "B5476ADDE1FBD108C2A3FB17928846AAB26D97D002F4B943E1C6F7A9FD033B35",
+    "command": {
+      "aggregate": "pois",
+      "pipeline": [
+        {
+          "$match": {
+            "category": "pharmacy",
+            "geom": {
+              "$geoWithin": {
+                "$geometry": {
+                  "type": "Polygon",
+                  "coordinates": [
+                    [
+                      [
+                        20.908379635058747,
+                        52.3070183828532
+                      ],
+                      [
+                        20.96703133297724,
+                        52.30605589832948
+                      ],
+                      [
+                        20.968626918206297,
+                        52.342007307235846
+                      ],
+                      [
+                        20.909927715700917,
+                        52.3429710331692
+                      ],
+                      [
+                        20.908379635058747,
+                        52.3070183828532
+                      ]
+                    ]
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "$project": {
+            "_id": 1,
+            "geom": 1,
+            "wkb2180": 1
+          }
+        }
+      ],
+      "cursor": {},
+      "$db": "s100"
+    },
+    "serverInfo": {
+      "host": "emil-OMEN-by-HP-Laptop-17-ck0xxx",
+      "port": 27389,
+      "version": "9.0.8",
+      "gitVersion": "115a0fe2dcd8edd5bacd4557bd2e741a8e080665"
+    },
+    "serverParameters": {
+      "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+      "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+      "internalQueryProhibitBlockingMergeOnMongoS": 0,
+      "internalQueryFrameworkControl": "trySbeRestricted",
+      "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+    },
+    "ok": 1.0
+  },
+  {
+    "explainVersion": "1",
+    "stages": [
+      {
+        "$geoNearCursor": {
+          "queryPlanner": {
+            "namespace": "s100.roads",
+            "parsedQuery": {
+              "geom": {
+                "$nearSphere": {
+                  "type": "Point",
+                  "coordinates": [
+                    20.951247200000005,
+                    52.318235300000005
+                  ]
+                }
+              }
+            },
+            "indexFilterSet": false,
+            "queryHash": "6B6B14CD",
+            "planCacheShapeHash": "6B6B14CD",
+            "planCacheKey": "9C5C4761",
+            "optimizationTimeMillis": 0,
+            "optimizationTimeMicros": 239,
+            "cursorType": "regular",
+            "maxIndexedOrSolutionsReached": false,
+            "maxIndexedAndSolutionsReached": false,
+            "maxScansToExplodeReached": false,
+            "prunedSimilarIndexes": false,
+            "winningPlan": {
+              "isCached": false,
+              "stage": "GEO_NEAR_2DSPHERE",
+              "nss": "s100.roads",
+              "keyPattern": {
+                "geom": "2dsphere"
+              },
+              "indexName": "geom_2dsphere",
+              "indexVersion": 2,
+              "inputStage": {
+                "stage": "FETCH",
+                "inputStage": {
+                  "stage": "IXSCAN",
+                  "keyPattern": {
+                    "geom": "2dsphere"
+                  },
+                  "indexName": "geom_2dsphere",
+                  "isMultiKey": true,
+                  "multiKeyPaths": {
+                    "geom": [
+                      "geom"
+                    ]
+                  },
+                  "isUnique": false,
+                  "isSparse": false,
+                  "isPartial": false,
+                  "indexVersion": 2,
+                  "direction": "forward",
+                  "indexBounds": {
+                    "geom": [
+                      "[5116089176692883456, 5116089176692883456]",
+                      "[5120592776320253952, 5120592776320253952]",
+                      "[5123970476040781824, 5123970476040781824]",
+                      "[5124744532226736128, 5124744532226736128]",
+                      "[5124754427831386112, 5124754427831386112]",
+                      "[5124755046306676736, 5124755046306676736]",
+                      "[5124755063486545920, 5124755063486545920]",
+                      "[5124755072076480513, 5124755072210698239]",
+                      "[5124755072344915968, 5124755072344915968]",
+                      "[5124755072479133697, 5124755072613351423]",
+                      "[5124755072613351425, 5124755073150222335]",
+                      "[5124755073150222336, 5124755073150222336]",
+                      "[5124755076371447808, 5124755076371447808]",
+                      "[5124755079592673280, 5124755079592673280]",
+                      "[5124755079592673281, 5124755080129544191]",
+                      "[5124755080129544193, 5124755080666415103]",
+                      "[5124755080666415105, 5124755081203286015]",
+                      "[5124755081740156928, 5124755081740156928]",
+                      "[5124755084961382400, 5124755084961382400]",
+                      "[5124755097846284288, 5124755097846284288]",
+                      "[5124755125763571713, 5124755127911055359]",
+                      "[5124755127911055360, 5124755127911055360]",
+                      "[5124755127911055361, 5124755130058539007]",
+                      "[5124755132206022656, 5124755132206022656]",
+                      "[5124755135066537985, 5124755135074926591]",
+                      "[5124755135074926592, 5124755135074926592]",
+                      "[5124755135091703808, 5124755135091703808]",
+                      "[5124755135158812672, 5124755135158812672]",
+                      "[5124755135427248128, 5124755135427248128]",
+                      "[5124755136500989952, 5124755136500989952]",
+                      "[5124755183745630208, 5124755183745630208]",
+                      "[5124755222400335872, 5124755222400335872]",
+                      "[5124755223474077696, 5124755223474077696]",
+                      "[5124755223742513152, 5124755223742513152]",
+                      "[5124755223742513153, 5124755223876730879]",
+                      "[5124755230990270464, 5124755230990270464]",
+                      "[5124755232064012288, 5124755232064012288]",
+                      "[5124755232064012289, 5124755232600883199]",
+                      "[5124755232600883201, 5124755233137754111]",
+                      "[5124755233137754113, 5124755233674625023]",
+                      "[5124755234211495936, 5124755234211495936]",
+                      "[5124755234748366849, 5124755235285237759]",
+                      "[5124755235285237760, 5124755235285237760]",
+                      "[5124755235285237761, 5124755243875172351]",
+                      "[5124755243875172353, 5124755246022655999]",
+                      "[5124755246022656001, 5124755248170139647]",
+                      "[5124755248170139648, 5124755248170139648]",
+                      "[5124755252465106944, 5124755252465106944]",
+                      "[5124757726366269440, 5124757726366269440]",
+                      "[5124762124412780544, 5124762124412780544]",
+                      "[5124814900970913792, 5124814900970913792]",
+                      "[5134103575202365440, 5134103575202365440]"
+                    ]
+                  }
+                }
+              }
+            },
+            "rejectedPlans": []
+          },
+          "executionStats": {
+            "executionSuccess": true,
+            "nReturned": 32,
+            "executionTimeMillis": 10,
+            "executionTimeMicros": 10102,
+            "totalKeysExamined": 1161,
+            "totalDocsExamined": 1135,
+            "executionStages": {
+              "isCached": false,
+              "stage": "GEO_NEAR_2DSPHERE",
+              "nReturned": 32,
+              "executionTimeMillisEstimate": 10,
+              "works": 1204,
+              "advanced": 32,
+              "needTime": 1172,
+              "needYield": 0,
+              "saveState": 2,
+              "restoreState": 1,
+              "isEOF": 0,
+              "nss": "s100.roads",
+              "keyPattern": {
+                "geom": "2dsphere"
+              },
+              "indexName": "geom_2dsphere",
+              "indexVersion": 2,
+              "searchIntervals": [
+                {
+                  "minDistance": 0.0,
+                  "maxDistance": 426.04116191826887,
+                  "maxInclusive": false,
+                  "nBuffered": 789,
+                  "nReturned": 32
+                }
+              ],
+              "usedDisk": false,
+              "spills": 0,
+              "spilledRecords": 0,
+              "spilledBytes": 0,
+              "spilledDataStorageSize": 0,
+              "peakTrackedMemBytes": 458819,
+              "inputStage": {
+                "stage": "FETCH",
+                "nReturned": 1135,
+                "executionTimeMillisEstimate": 10,
+                "works": 1162,
+                "advanced": 1135,
+                "needTime": 26,
+                "needYield": 0,
+                "saveState": 1,
+                "restoreState": 0,
+                "isEOF": 1,
+                "docsExamined": 1135,
+                "alreadyHasObj": 0,
+                "inputStage": {
+                  "stage": "IXSCAN",
+                  "nReturned": 1135,
+                  "executionTimeMillisEstimate": 10,
+                  "works": 1162,
+                  "advanced": 1135,
+                  "needTime": 26,
+                  "needYield": 0,
+                  "saveState": 1,
+                  "restoreState": 0,
+                  "isEOF": 1,
+                  "keyPattern": {
+                    "geom": "2dsphere"
+                  },
+                  "indexName": "geom_2dsphere",
+                  "isMultiKey": true,
+                  "multiKeyPaths": {
+                    "geom": [
+                      "geom"
+                    ]
+                  },
+                  "isUnique": false,
+                  "isSparse": false,
+                  "isPartial": false,
+                  "indexVersion": 2,
+                  "direction": "forward",
+                  "indexBounds": {
+                    "geom": [
+                      "[5116089176692883456, 5116089176692883456]",
+                      "[5120592776320253952, 5120592776320253952]",
+                      "[5123970476040781824, 5123970476040781824]",
+                      "[5124744532226736128, 5124744532226736128]",
+                      "[5124754427831386112, 5124754427831386112]",
+                      "[5124755046306676736, 5124755046306676736]",
+                      "[5124755063486545920, 5124755063486545920]",
+                      "[5124755072076480513, 5124755072210698239]",
+                      "[5124755072344915968, 5124755072344915968]",
+                      "[5124755072479133697, 5124755072613351423]",
+                      "[5124755072613351425, 5124755073150222335]",
+                      "[5124755073150222336, 5124755073150222336]",
+                      "[5124755076371447808, 5124755076371447808]",
+                      "[5124755079592673280, 5124755079592673280]",
+                      "[5124755079592673281, 5124755080129544191]",
+                      "[5124755080129544193, 5124755080666415103]",
+                      "[5124755080666415105, 5124755081203286015]",
+                      "[5124755081740156928, 5124755081740156928]",
+                      "[5124755084961382400, 5124755084961382400]",
+                      "[5124755097846284288, 5124755097846284288]",
+                      "[5124755125763571713, 5124755127911055359]",
+                      "[5124755127911055360, 5124755127911055360]",
+                      "[5124755127911055361, 5124755130058539007]",
+                      "[5124755132206022656, 5124755132206022656]",
+                      "[5124755135066537985, 5124755135074926591]",
+                      "[5124755135074926592, 5124755135074926592]",
+                      "[5124755135091703808, 5124755135091703808]",
+                      "[5124755135158812672, 5124755135158812672]",
+                      "[5124755135427248128, 5124755135427248128]",
+                      "[5124755136500989952, 5124755136500989952]",
+                      "[5124755183745630208, 5124755183745630208]",
+                      "[5124755222400335872, 5124755222400335872]",
+                      "[5124755223474077696, 5124755223474077696]",
+                      "[5124755223742513152, 5124755223742513152]",
+                      "[5124755223742513153, 5124755223876730879]",
+                      "[5124755230990270464, 5124755230990270464]",
+                      "[5124755232064012288, 5124755232064012288]",
+                      "[5124755232064012289, 5124755232600883199]",
+                      "[5124755232600883201, 5124755233137754111]",
+                      "[5124755233137754113, 5124755233674625023]",
+                      "[5124755234211495936, 5124755234211495936]",
+                      "[5124755234748366849, 5124755235285237759]",
+                      "[5124755235285237760, 5124755235285237760]",
+                      "[5124755235285237761, 5124755243875172351]",
+                      "[5124755243875172353, 5124755246022655999]",
+                      "[5124755246022656001, 5124755248170139647]",
+                      "[5124755248170139648, 5124755248170139648]",
+                      "[5124755252465106944, 5124755252465106944]",
+                      "[5124757726366269440, 5124757726366269440]",
+                      "[5124762124412780544, 5124762124412780544]",
+                      "[5124814900970913792, 5124814900970913792]",
+                      "[5134103575202365440, 5134103575202365440]"
+                    ]
+                  },
+                  "keysExamined": 1161,
+                  "seeks": 27,
+                  "dupsTested": 0,
+                  "dupsDropped": 0,
+                  "peakTrackedMemBytes": 0
+                }
+              }
+            }
+          }
+        },
+        "nReturned": 1,
+        "executionTimeMillisEstimate": 10
+      },
+      {
+        "$limit": 1,
+        "nReturned": 1,
+        "executionTimeMillisEstimate": 10
+      },
+      {
+        "$project": {
+          "_id": true,
+          "dist": true
+        },
+        "nReturned": 1,
+        "executionTimeMillisEstimate": 10,
+        "expressionEvaluationPeakMemoryBytes": 0
+      }
+    ],
+    "queryShapeHash": "F46661C36986784FB962A12484849D3C07E4DE386FDE9581EC83A41E25A597DF",
+    "peakTrackedMemBytes": 458851,
+    "serverInfo": {
+      "host": "emil-OMEN-by-HP-Laptop-17-ck0xxx",
+      "port": 27389,
+      "version": "9.0.8",
+      "gitVersion": "115a0fe2dcd8edd5bacd4557bd2e741a8e080665"
+    },
+    "serverParameters": {
+      "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+      "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+      "internalQueryProhibitBlockingMergeOnMongoS": 0,
+      "internalQueryFrameworkControl": "trySbeRestricted",
+      "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+    },
+    "command": {
+      "aggregate": "roads",
+      "pipeline": [
+        {
+          "$geoNear": {
+            "near": {
+              "type": "Point",
+              "coordinates": [
+                20.951247200000005,
+                52.318235300000005
+              ]
+            },
+            "key": "geom",
+            "distanceField": "dist",
+            "spherical": true,
+            "query": {}
+          }
+        },
+        {
+          "$limit": 1
+        },
+        {
+          "$project": {
+            "_id": 1,
+            "dist": 1
+          }
+        }
+      ],
+      "cursor": {},
+      "$db": "s100"
+    },
+    "ok": 1.0
+  }
+]

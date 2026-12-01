@@ -1,0 +1,14 @@
+Index Scan using pois_cat_geom_gist on pois s  (cost=0.28..173.93 rows=6 width=12) (actual time=0.098..0.400 rows=9 loops=1)
+  Index Cond: ((category = 'school'::text) AND (geom @ '01030000208408000001000000050000009A999919683A2341F6285C8FE6381E419A999919A8592341F6285C8FE6381E419A999919A8592341F6285C8F66771E419A999919683A2341F6285C8F66771E419A999919683A2341F6285C8FE6381E41'::geometry))
+  Filter: st_within(geom, '01030000208408000001000000050000009A999919683A2341F6285C8FE6381E419A999919A8592341F6285C8FE6381E419A999919A8592341F6285C8F66771E419A999919683A2341F6285C8F66771E419A999919683A2341F6285C8FE6381E41'::geometry)
+  Buffers: shared hit=55
+  SubPlan 1
+    ->  Aggregate  (cost=15.13..15.14 rows=1 width=8) (actual time=0.036..0.036 rows=1 loops=9)
+          Buffers: shared hit=45
+          ->  Index Scan using pois_cat_geom_gist on pois r  (cost=0.41..15.12 rows=1 width=0) (actual time=0.034..0.035 rows=1 loops=9)
+                Index Cond: ((category = 'restaurant'::text) AND (geom && st_expand(s.geom, '300'::double precision)))
+                Filter: st_dwithin(geom, s.geom, '300'::double precision)
+                Rows Removed by Filter: 0
+                Buffers: shared hit=45
+Planning Time: 0.308 ms
+Execution Time: 0.434 ms

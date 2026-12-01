@@ -1,0 +1,22 @@
+Nested Loop  (cost=22.75..347.35 rows=12 width=16) (actual time=0.205..1.135 rows=15 loops=1)
+  Buffers: shared hit=179
+  ->  Bitmap Heap Scan on pois p  (cost=22.47..185.67 rows=12 width=36) (actual time=0.120..0.132 rows=15 loops=1)
+        Recheck Cond: (category = 'pharmacy'::text)
+        Filter: st_within(geom, '01030000208408000001000000050000009A999919683A2341F6285C8FE6381E419A999919A8592341F6285C8FE6381E419A999919A8592341F6285C8F66771E419A999919683A2341F6285C8F66771E419A999919683A2341F6285C8FE6381E41'::geometry)
+        Heap Blocks: exact=8
+        Buffers: shared hit=24
+        ->  BitmapAnd  (cost=22.47..22.47 rows=12 width=0) (actual time=0.115..0.115 rows=0 loops=1)
+              Buffers: shared hit=16
+              ->  Bitmap Index Scan on pois_category_btree  (cost=0.00..6.90 rows=734 width=0) (actual time=0.023..0.023 rows=681 loops=1)
+                    Index Cond: (category = 'pharmacy'::text)
+                    Buffers: shared hit=3
+              ->  Bitmap Index Scan on pois_geom_gist  (cost=0.00..15.32 rows=1125 width=0) (actual time=0.085..0.085 rows=1102 loops=1)
+                    Index Cond: (geom @ '01030000208408000001000000050000009A999919683A2341F6285C8FE6381E419A999919A8592341F6285C8FE6381E419A999919A8592341F6285C8F66771E419A999919683A2341F6285C8F66771E419A999919683A2341F6285C8FE6381E41'::geometry)
+                    Buffers: shared hit=13
+  ->  Limit  (cost=0.28..13.45 rows=1 width=20) (actual time=0.067..0.067 rows=1 loops=15)
+        Buffers: shared hit=155
+        ->  Index Scan using roads_geom_gist on roads r  (cost=0.28..4868103.32 rows=369615 width=20) (actual time=0.066..0.066 rows=1 loops=15)
+              Order By: (geom <-> p.geom)
+              Buffers: shared hit=155
+Planning Time: 0.125 ms
+Execution Time: 1.149 ms

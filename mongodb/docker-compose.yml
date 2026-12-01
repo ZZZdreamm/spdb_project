@@ -1,0 +1,10 @@
+services:
+  db:
+    image: ${MONGO_IMAGE:-mongo:9.0.8}
+    container_name: spdb_mongodb
+    ports: ["127.0.0.1:27017:27017"]
+    volumes:
+      - mongodata:/data/db
+    command: ["mongod", "--wiredTigerCacheSizeGB", "2", "--bind_ip_all"]
+volumes:
+  mongodata:

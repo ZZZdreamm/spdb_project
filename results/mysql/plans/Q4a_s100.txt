@@ -1,4 +1,4 @@
--> Limit: 10 row(s)  (cost=469 rows=10) (actual time=15.3..15.4 rows=10 loops=1)
-    -> Sort: dist, limit input to 10 row(s) per chunk  (cost=469 rows=2043) (actual time=15.1..15.1 rows=10 loops=1)
-        -> Index lookup on pois using pois_category (category=(@category))  (cost=469 rows=2043) (actual time=0.107..4.27 rows=2043 loops=1)
+-> Limit: 10 row(s)  (cost=469 rows=10) (actual time=10.8..10.8 rows=10 loops=1)
+    -> Sort: dist, limit input to 10 row(s) per chunk  (cost=469 rows=2041) (actual time=10.8..10.8 rows=10 loops=1)
+        -> Index lookup on pois using pois_category (category=(@category))  (cost=469 rows=2041) (actual time=0.00715..2.49 rows=2041 loops=1)
 

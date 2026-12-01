@@ -23,4 +23,4 @@ kolumna `geom ... NOT NULL SRID 2180`, InnoDB. Indeksy: `SPATIAL INDEX` (R-drzew
 * brak kNN z indeksem → `ORDER BY ST_Distance LIMIT 10` (Q4a),
 * korelowany `LATERAL` nie używa indeksu przestrzennego (skan `roads` dla każdej apteki, ~76 s) → Q7b przepisane na JOIN + `ROW_NUMBER()` z oknem 500 m,
 * optymalizator potrafi wybrać indeks `kind` zamiast przestrzennego (Q7c: skan 534 tys. wierszy po `kind='building'`),
-* brak `ST_MakeValid` → odrzucone 51 niepoprawnych obszarów (ta sama reguła w PG).
+* brak `ST_MakeValid` → odrzucone 50 niepoprawnych obszarów (ta sama reguła w PG).

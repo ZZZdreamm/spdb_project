@@ -8,7 +8,7 @@
 | `roads` | LineString | id, osm_id, name, highway | warstwa `lines`, `highway` NOT NULL |
 | `areas` | (Multi)Polygon | id, osm_id, name, kind (`building`/`landuse`/`leisure`/`natural`), subtype | warstwa `multipolygons` |
 
-SRID wszędzie 2180. Skala `S` = podzbiór wierszy z `bucket < S` (S ∈ {10, 25, 50, 100}).
+Dane źródłowe i zapytania SQL używają EPSG:2180. MongoDB przelicza geometrie i parametry na GeoJSON w EPSG:4326. Skala `S` = podzbiór wierszy z `bucket < S` (S ∈ {10, 25, 50, 100}).
 
 ## Parametry (`params/params.json`, lista 20 zestawów)
 
@@ -51,8 +51,8 @@ przy remisach kolejność nieistotna – porównujemy liczbę wierszy.
 
 ## Reguły przygotowania danych (wspólne)
 
-* Do tabel trafiają tylko obiekty z poprawną geometrią (`ST_IsValid`). W obecnym zbiorze odrzucane jest 51 z 534 885
-  obiektów `areas` (0,01%); `pois` i `roads` są poprawne. Nie naprawiamy geometrii (MySQL nie ma `ST_MakeValid`).
-* Odległości i pola liczone planarnie w EPSG:2180 (metry, m²).
+* Do tabel trafiają tylko obiekty z poprawną geometrią (`ST_IsValid`). W migawce użytej do zapisanych pomiarów SQL odrzucono 50 z 536 143
+  obiektów `areas` (0,01%); `pois` i `roads` są poprawne. Nie naprawiamy geometrii (MySQL nie ma `ST_MakeValid`). MongoDB odrzucił te same 50 obszarów.
+* SQL liczy odległości i pola w EPSG:2180 (metry, m²). MongoDB mierzy odległości sferycznie przy użyciu indeksu 2dsphere i agreguje pola wyliczone w EPSG:2180 przy imporcie. Warianty ze skanem klienta opisuje [instrukcja MongoDB](../mongodb/README.md).
 * Zapytanie bez odpowiednika w SZBD (np. brak `ST_DWithin`/kNN) realizujemy najbliższym możliwym wzorcem
   i opisujemy różnicę w dokumentacji (patrz komentarze w `queries.sql` danego SZBD).

@@ -1,0 +1,202 @@
+[
+  {
+    "explainVersion": "1",
+    "stages": [
+      {
+        "$cursor": {
+          "queryPlanner": {
+            "namespace": "s100.areas",
+            "parsedQuery": {
+              "kind": {
+                "$eq": "building"
+              }
+            },
+            "indexFilterSet": false,
+            "queryHash": "0F6EB33F",
+            "planCacheShapeHash": "0F6EB33F",
+            "planCacheKey": "A30E723D",
+            "optimizationTimeMillis": 0,
+            "optimizationTimeMicros": 217,
+            "cursorType": "regular",
+            "maxIndexedOrSolutionsReached": false,
+            "maxIndexedAndSolutionsReached": false,
+            "maxScansToExplodeReached": false,
+            "prunedSimilarIndexes": false,
+            "winningPlan": {
+              "isCached": false,
+              "stage": "PROJECTION_SIMPLE",
+              "transformBy": {
+                "_id": true,
+                "area_m2": true
+              },
+              "inputStage": {
+                "stage": "FETCH",
+                "nss": "s100.areas",
+                "inputStage": {
+                  "stage": "IXSCAN",
+                  "nss": "s100.areas",
+                  "keyPattern": {
+                    "kind": 1
+                  },
+                  "indexName": "kind_1",
+                  "isMultiKey": false,
+                  "multiKeyPaths": {
+                    "kind": []
+                  },
+                  "isUnique": false,
+                  "isSparse": false,
+                  "isPartial": false,
+                  "indexVersion": 2,
+                  "direction": "forward",
+                  "indexBounds": {
+                    "kind": [
+                      "[\"building\", \"building\"]"
+                    ]
+                  }
+                }
+              }
+            },
+            "rejectedPlans": []
+          },
+          "executionStats": {
+            "executionSuccess": true,
+            "nReturned": 332006,
+            "executionTimeMillis": 1001,
+            "executionTimeMicros": 1001410,
+            "totalKeysExamined": 332006,
+            "totalDocsExamined": 332006,
+            "executionStages": {
+              "isCached": false,
+              "stage": "PROJECTION_SIMPLE",
+              "nReturned": 332006,
+              "executionTimeMillisEstimate": 696,
+              "works": 332007,
+              "advanced": 332006,
+              "needTime": 0,
+              "needYield": 0,
+              "saveState": 69,
+              "restoreState": 68,
+              "isEOF": 1,
+              "transformBy": {
+                "_id": true,
+                "area_m2": true
+              },
+              "inputStage": {
+                "stage": "FETCH",
+                "nReturned": 332006,
+                "executionTimeMillisEstimate": 616,
+                "works": 332007,
+                "advanced": 332006,
+                "needTime": 0,
+                "needYield": 0,
+                "saveState": 69,
+                "restoreState": 68,
+                "isEOF": 1,
+                "nss": "s100.areas",
+                "docsExamined": 332006,
+                "alreadyHasObj": 0,
+                "inputStage": {
+                  "stage": "IXSCAN",
+                  "nReturned": 332006,
+                  "executionTimeMillisEstimate": 142,
+                  "works": 332007,
+                  "advanced": 332006,
+                  "needTime": 0,
+                  "needYield": 0,
+                  "saveState": 69,
+                  "restoreState": 68,
+                  "isEOF": 1,
+                  "nss": "s100.areas",
+                  "keyPattern": {
+                    "kind": 1
+                  },
+                  "indexName": "kind_1",
+                  "isMultiKey": false,
+                  "multiKeyPaths": {
+                    "kind": []
+                  },
+                  "isUnique": false,
+                  "isSparse": false,
+                  "isPartial": false,
+                  "indexVersion": 2,
+                  "direction": "forward",
+                  "indexBounds": {
+                    "kind": [
+                      "[\"building\", \"building\"]"
+                    ]
+                  },
+                  "keysExamined": 332006,
+                  "seeks": 1,
+                  "dupsTested": 0,
+                  "dupsDropped": 0,
+                  "peakTrackedMemBytes": 0
+                }
+              }
+            }
+          }
+        },
+        "nReturned": 332006,
+        "executionTimeMillisEstimate": 840
+      },
+      {
+        "$sort": {
+          "sortKey": {
+            "area_m2": -1
+          },
+          "limit": 10
+        },
+        "totalDataSizeSortedBytesEstimate": 1430,
+        "usedDisk": false,
+        "spills": 0,
+        "spilledBytes": 0,
+        "spilledRecords": 0,
+        "spilledDataStorageSize": 0,
+        "nReturned": 10,
+        "executionTimeMillisEstimate": 1000,
+        "peakTrackedMemBytes": 1430
+      }
+    ],
+    "queryShapeHash": "265269CB638A1E878445591F39CB18D49D8098CC4926F4617EC9C13034030D20",
+    "peakTrackedMemBytes": 1430,
+    "serverInfo": {
+      "host": "emil-OMEN-by-HP-Laptop-17-ck0xxx",
+      "port": 27389,
+      "version": "9.0.8",
+      "gitVersion": "115a0fe2dcd8edd5bacd4557bd2e741a8e080665"
+    },
+    "serverParameters": {
+      "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+      "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+      "internalQueryProhibitBlockingMergeOnMongoS": 0,
+      "internalQueryFrameworkControl": "trySbeRestricted",
+      "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+    },
+    "command": {
+      "aggregate": "areas",
+      "pipeline": [
+        {
+          "$match": {
+            "kind": "building"
+          }
+        },
+        {
+          "$project": {
+            "_id": 1,
+            "area_m2": 1
+          }
+        },
+        {
+          "$sort": {
+            "area_m2": -1
+          }
+        },
+        {
+          "$limit": 10
+        }
+      ],
+      "cursor": {},
+      "$db": "s100"
+    },
+    "ok": 1.0
+  }
+]

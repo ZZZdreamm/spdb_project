@@ -1,0 +1,7 @@
+Index Scan using roads_geom_gist on roads  (cost=0.41..15.13 rows=37 width=12) (actual time=0.045..0.057 rows=1 loops=1)
+  Index Cond: (geom && st_expand('010100002084080000C3F5285CF1832341F6285C8F063C1D41'::geometry, '5'::double precision))
+  Filter: st_dwithin(geom, '010100002084080000C3F5285CF1832341F6285C8F063C1D41'::geometry, '5'::double precision)
+  Rows Removed by Filter: 6
+  Buffers: shared hit=13
+Planning Time: 0.054 ms
+Execution Time: 0.064 ms

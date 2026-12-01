@@ -1,0 +1,23 @@
+Finalize Aggregate  (cost=37389.82..37389.83 rows=1 width=16) (actual time=20.235..22.342 rows=1 loops=1)
+  Buffers: shared hit=1071
+  ->  Gather  (cost=37389.60..37389.81 rows=2 width=16) (actual time=11.671..22.332 rows=3 loops=1)
+        Workers Planned: 2
+        Workers Launched: 2
+        Buffers: shared hit=1071
+        ->  Partial Aggregate  (cost=36389.60..36389.61 rows=1 width=16) (actual time=3.856..3.857 rows=1 loops=3)
+              Buffers: shared hit=1071
+              ->  Parallel Bitmap Heap Scan on areas  (cost=2908.72..36096.97 rows=2251 width=246) (actual time=2.112..3.562 rows=1457 loops=3)
+                    Recheck Cond: (kind = 'building'::text)
+                    Filter: st_within(geom, '01030000208408000001000000050000009A999919683A2341F6285C8FE6381E419A999919A8592341F6285C8FE6381E419A999919A8592341F6285C8F66771E419A999919683A2341F6285C8F66771E419A999919683A2341F6285C8FE6381E41'::geometry)
+                    Heap Blocks: exact=715
+                    Buffers: shared hit=1071
+                    ->  BitmapAnd  (cost=2908.72..2908.72 rows=5402 width=0) (actual time=6.213..6.214 rows=0 loops=1)
+                          Buffers: shared hit=356
+                          ->  Bitmap Index Scan on areas_geom_gist  (cost=0.00..117.80 rows=8775 width=0) (actual time=0.904..0.904 rows=8409 loops=1)
+                                Index Cond: (geom @ '01030000208408000001000000050000009A999919683A2341F6285C8FE6381E419A999919A8592341F6285C8FE6381E419A999919A8592341F6285C8F66771E419A999919683A2341F6285C8F66771E419A999919683A2341F6285C8FE6381E41'::geometry)
+                                Buffers: shared hit=70
+                          ->  Bitmap Index Scan on areas_kind_btree  (cost=0.00..2787.97 rows=330019 width=0) (actual time=5.254..5.254 rows=332006 loops=1)
+                                Index Cond: (kind = 'building'::text)
+                                Buffers: shared hit=286
+Planning Time: 0.130 ms
+Execution Time: 22.369 ms

@@ -1,19 +1,20 @@
-Gather Merge  (cost=26458.51..26461.04 rows=22 width=20) (actual time=10.554..13.504 rows=2306 loops=1)
-  Workers Planned: 1
-  Workers Launched: 1
-  Buffers: shared hit=563
-  ->  Sort  (cost=25458.50..25458.56 rows=22 width=20) (actual time=2.026..2.112 rows=1153 loops=2)
-        Sort Key: (st_distance(geom, '0101000020840800005C8FC2757B91234152B81E85BE131E41'::geometry))
-        Sort Method: quicksort  Memory: 187kB
-        Buffers: shared hit=563
+Gather Merge  (cost=43553.20..43556.70 rows=30 width=20) (actual time=24.251..26.959 rows=5954 loops=1)
+  Workers Planned: 2
+  Workers Launched: 2
+  Buffers: shared hit=941
+  ->  Sort  (cost=42553.18..42553.21 rows=15 width=20) (actual time=2.164..2.382 rows=1985 loops=3)
+        Sort Key: (st_distance(geom, '010100002084080000C3F5285CF1832341F6285C8F063C1D41'::geometry))
+        Sort Method: quicksort  Memory: 427kB
+        Buffers: shared hit=941
         Worker 0:  Sort Method: quicksort  Memory: 25kB
-        ->  Parallel Bitmap Heap Scan on roads  (cost=42.04..25458.01 rows=22 width=20) (actual time=0.434..1.771 rows=1153 loops=2)
-              Filter: st_dwithin(geom, '0101000020840800005C8FC2757B91234152B81E85BE131E41'::geometry, '1000'::double precision)
-              Rows Removed by Filter: 442
-              Heap Blocks: exact=525
-              Buffers: shared hit=554
-              ->  Bitmap Index Scan on roads_geom_gist  (cost=0.00..42.03 rows=3057 width=0) (actual time=0.775..0.775 rows=3189 loops=1)
-                    Index Cond: (geom && st_expand('0101000020840800005C8FC2757B91234152B81E85BE131E41'::geometry, '1000'::double precision))
-                    Buffers: shared hit=29
-Planning Time: 0.155 ms
-Execution Time: 13.589 ms
+        Worker 1:  Sort Method: quicksort  Memory: 25kB
+        ->  Parallel Bitmap Heap Scan on roads  (cost=95.91..42552.88 rows=15 width=20) (actual time=0.264..1.696 rows=1985 loops=3)
+              Filter: st_dwithin(geom, '010100002084080000C3F5285CF1832341F6285C8F063C1D41'::geometry, '1000'::double precision)
+              Rows Removed by Filter: 385
+              Heap Blocks: exact=863
+              Buffers: shared hit=923
+              ->  Bitmap Index Scan on roads_geom_gist  (cost=0.00..95.90 rows=7159 width=0) (actual time=0.666..0.667 rows=7110 loops=1)
+                    Index Cond: (geom && st_expand('010100002084080000C3F5285CF1832341F6285C8F063C1D41'::geometry, '1000'::double precision))
+                    Buffers: shared hit=60
+Planning Time: 0.085 ms
+Execution Time: 27.259 ms

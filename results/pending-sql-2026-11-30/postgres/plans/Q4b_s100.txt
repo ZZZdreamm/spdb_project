@@ -1,0 +1,16 @@
+Bitmap Heap Scan on pois  (cost=24.85..201.64 rows=1 width=21) (actual time=0.114..0.120 rows=4 loops=1)
+  Recheck Cond: (category = 'restaurant'::text)
+  Filter: st_dwithin(geom, '010100002084080000C3F5285CF1832341F6285C8F063C1D41'::geometry, '500'::double precision)
+  Rows Removed by Filter: 4
+  Heap Blocks: exact=8
+  Buffers: shared hit=19
+  ->  BitmapAnd  (cost=24.85..24.85 rows=13 width=0) (actual time=0.110..0.110 rows=0 loops=1)
+        Buffers: shared hit=11
+        ->  Bitmap Index Scan on pois_geom_gist  (cost=0.00..7.09 rows=452 width=0) (actual time=0.041..0.041 rows=502 loops=1)
+              Index Cond: (geom && st_expand('010100002084080000C3F5285CF1832341F6285C8F063C1D41'::geometry, '500'::double precision))
+              Buffers: shared hit=7
+        ->  Bitmap Index Scan on pois_category_btree  (cost=0.00..17.50 rows=2001 width=0) (actual time=0.063..0.063 rows=2041 loops=1)
+              Index Cond: (category = 'restaurant'::text)
+              Buffers: shared hit=4
+Planning Time: 0.099 ms
+Execution Time: 0.128 ms

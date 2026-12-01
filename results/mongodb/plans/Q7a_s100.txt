@@ -1,0 +1,805 @@
+[
+  {
+    "explainVersion": "1",
+    "queryPlanner": {
+      "namespace": "s100.pois",
+      "parsedQuery": {
+        "$and": [
+          {
+            "category": {
+              "$eq": "school"
+            }
+          },
+          {
+            "geom": {
+              "$geoWithin": {
+                "$geometry": {
+                  "type": "Polygon",
+                  "coordinates": [
+                    [
+                      [
+                        20.908379635058747,
+                        52.3070183828532
+                      ],
+                      [
+                        20.96703133297724,
+                        52.30605589832948
+                      ],
+                      [
+                        20.968626918206297,
+                        52.342007307235846
+                      ],
+                      [
+                        20.909927715700917,
+                        52.3429710331692
+                      ],
+                      [
+                        20.908379635058747,
+                        52.3070183828532
+                      ]
+                    ]
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "indexFilterSet": false,
+      "queryHash": "E898ADE0",
+      "planCacheShapeHash": "E898ADE0",
+      "planCacheKey": "4B51F79C",
+      "optimizationTimeMillis": 8,
+      "optimizationTimeMicros": 8179,
+      "optimizedPipeline": true,
+      "maxIndexedOrSolutionsReached": false,
+      "maxIndexedAndSolutionsReached": false,
+      "maxScansToExplodeReached": false,
+      "prunedSimilarIndexes": false,
+      "winningPlan": {
+        "isCached": false,
+        "stage": "PROJECTION_SIMPLE",
+        "transformBy": {
+          "_id": true,
+          "geom": true,
+          "wkb2180": true
+        },
+        "inputStage": {
+          "stage": "FETCH",
+          "filter": {
+            "geom": {
+              "$geoWithin": {
+                "$geometry": {
+                  "type": "Polygon",
+                  "coordinates": [
+                    [
+                      [
+                        20.908379635058747,
+                        52.3070183828532
+                      ],
+                      [
+                        20.96703133297724,
+                        52.30605589832948
+                      ],
+                      [
+                        20.968626918206297,
+                        52.342007307235846
+                      ],
+                      [
+                        20.909927715700917,
+                        52.3429710331692
+                      ],
+                      [
+                        20.908379635058747,
+                        52.3070183828532
+                      ]
+                    ]
+                  ]
+                }
+              }
+            }
+          },
+          "nss": "s100.pois",
+          "inputStage": {
+            "stage": "IXSCAN",
+            "nss": "s100.pois",
+            "keyPattern": {
+              "category": 1
+            },
+            "indexName": "category_1",
+            "isMultiKey": false,
+            "multiKeyPaths": {
+              "category": []
+            },
+            "isUnique": false,
+            "isSparse": false,
+            "isPartial": false,
+            "indexVersion": 2,
+            "direction": "forward",
+            "indexBounds": {
+              "category": [
+                "[\"school\", \"school\"]"
+              ]
+            }
+          }
+        }
+      },
+      "rejectedPlans": [
+        {
+          "isCached": false,
+          "stage": "PROJECTION_SIMPLE",
+          "transformBy": {
+            "_id": true,
+            "geom": true,
+            "wkb2180": true
+          },
+          "inputStage": {
+            "stage": "FETCH",
+            "filter": {
+              "$and": [
+                {
+                  "geom": {
+                    "$geoWithin": {
+                      "$geometry": {
+                        "type": "Polygon",
+                        "coordinates": [
+                          [
+                            [
+                              20.908379635058747,
+                              52.3070183828532
+                            ],
+                            [
+                              20.96703133297724,
+                              52.30605589832948
+                            ],
+                            [
+                              20.968626918206297,
+                              52.342007307235846
+                            ],
+                            [
+                              20.909927715700917,
+                              52.3429710331692
+                            ],
+                            [
+                              20.908379635058747,
+                              52.3070183828532
+                            ]
+                          ]
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "category": {
+                    "$eq": "school"
+                  }
+                }
+              ]
+            },
+            "nss": "s100.pois",
+            "inputStage": {
+              "stage": "IXSCAN",
+              "nss": "s100.pois",
+              "keyPattern": {
+                "geom": "2dsphere"
+              },
+              "indexName": "geom_2dsphere",
+              "isMultiKey": false,
+              "multiKeyPaths": {
+                "geom": []
+              },
+              "isUnique": false,
+              "isSparse": false,
+              "isPartial": false,
+              "indexVersion": 2,
+              "direction": "forward",
+              "indexBounds": {
+                "geom": [
+                  "[5116089176692883456, 5116089176692883456]",
+                  "[5120592776320253952, 5120592776320253952]",
+                  "[5123970476040781824, 5123970476040781824]",
+                  "[5124726940040691712, 5124726940040691712]",
+                  "[5124731338087202816, 5124731338087202816]",
+                  "[5124733674549411841, 5124733708909150207]",
+                  "[5124733708909150209, 5124733743268888575]",
+                  "[5124733743268888576, 5124733743268888576]",
+                  "[5124733811988365312, 5124733811988365312]",
+                  "[5124734636622086144, 5124734636622086144]",
+                  "[5124744532226736128, 5124744532226736128]",
+                  "[5124753500118450177, 5124753534478188543]",
+                  "[5124753534478188544, 5124753534478188544]",
+                  "[5124753534478188545, 5124753568837926911]",
+                  "[5124753603197665280, 5124753603197665280]",
+                  "[5124753637557403649, 5124753671917142015]",
+                  "[5124753671917142016, 5124753671917142016]",
+                  "[5124753683369689089, 5124753683371786239]",
+                  "[5124753683371786240, 5124753683371786240]",
+                  "[5124753683375980544, 5124753683375980544]",
+                  "[5124753683392757760, 5124753683392757760]",
+                  "[5124753683459866624, 5124753683459866624]",
+                  "[5124753683728302080, 5124753683728302080]",
+                  "[5124753684802043904, 5124753684802043904]",
+                  "[5124753689097011200, 5124753689097011200]",
+                  "[5124754427831386112, 5124754427831386112]",
+                  "[5124754702709293056, 5124754702709293056]",
+                  "[5124754908867723264, 5124754908867723264]",
+                  "[5124754908867723265, 5124754943227461631]",
+                  "[5124755011946938369, 5124755046306676735]",
+                  "[5124755046306676736, 5124755046306676736]",
+                  "[5124755046306676737, 5124755080666415103]",
+                  "[5124755080666415105, 5124755115026153471]",
+                  "[5124755115026153473, 5124755252465106943]",
+                  "[5124755252465106944, 5124755252465106944]",
+                  "[5124755252465106945, 5124755389904060415]",
+                  "[5124755389904060417, 5124755424263798783]",
+                  "[5124755424263798785, 5124755458623537151]",
+                  "[5124755458623537152, 5124755458623537152]",
+                  "[5124755458623537153, 5124755467213471743]",
+                  "[5124755467213471745, 5124755475803406335]",
+                  "[5124755475803406336, 5124755475803406336]",
+                  "[5124755501573210113, 5124755510163144703]",
+                  "[5124755510163144704, 5124755510163144704]",
+                  "[5124757726366269440, 5124757726366269440]",
+                  "[5124762124412780544, 5124762124412780544]",
+                  "[5124814900970913792, 5124814900970913792]",
+                  "[5134103575202365440, 5134103575202365440]"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "executionStats": {
+      "executionSuccess": true,
+      "nReturned": 9,
+      "executionTimeMillis": 8,
+      "executionTimeMicros": 8832,
+      "totalKeysExamined": 393,
+      "totalDocsExamined": 393,
+      "executionStages": {
+        "isCached": false,
+        "stage": "PROJECTION_SIMPLE",
+        "nReturned": 9,
+        "executionTimeMillisEstimate": 0,
+        "works": 395,
+        "advanced": 9,
+        "needTime": 384,
+        "needYield": 0,
+        "saveState": 1,
+        "restoreState": 1,
+        "isEOF": 1,
+        "transformBy": {
+          "_id": true,
+          "geom": true,
+          "wkb2180": true
+        },
+        "inputStage": {
+          "stage": "FETCH",
+          "filter": {
+            "geom": {
+              "$geoWithin": {
+                "$geometry": {
+                  "type": "Polygon",
+                  "coordinates": [
+                    [
+                      [
+                        20.908379635058747,
+                        52.3070183828532
+                      ],
+                      [
+                        20.96703133297724,
+                        52.30605589832948
+                      ],
+                      [
+                        20.968626918206297,
+                        52.342007307235846
+                      ],
+                      [
+                        20.909927715700917,
+                        52.3429710331692
+                      ],
+                      [
+                        20.908379635058747,
+                        52.3070183828532
+                      ]
+                    ]
+                  ]
+                }
+              }
+            }
+          },
+          "nReturned": 9,
+          "executionTimeMillisEstimate": 0,
+          "works": 395,
+          "advanced": 9,
+          "needTime": 384,
+          "needYield": 0,
+          "saveState": 1,
+          "restoreState": 1,
+          "isEOF": 1,
+          "nss": "s100.pois",
+          "docsExamined": 393,
+          "alreadyHasObj": 0,
+          "inputStage": {
+            "stage": "IXSCAN",
+            "nReturned": 393,
+            "executionTimeMillisEstimate": 0,
+            "works": 394,
+            "advanced": 393,
+            "needTime": 0,
+            "needYield": 0,
+            "saveState": 1,
+            "restoreState": 1,
+            "isEOF": 1,
+            "nss": "s100.pois",
+            "keyPattern": {
+              "category": 1
+            },
+            "indexName": "category_1",
+            "isMultiKey": false,
+            "multiKeyPaths": {
+              "category": []
+            },
+            "isUnique": false,
+            "isSparse": false,
+            "isPartial": false,
+            "indexVersion": 2,
+            "direction": "forward",
+            "indexBounds": {
+              "category": [
+                "[\"school\", \"school\"]"
+              ]
+            },
+            "keysExamined": 393,
+            "seeks": 1,
+            "dupsTested": 0,
+            "dupsDropped": 0,
+            "peakTrackedMemBytes": 0
+          }
+        }
+      }
+    },
+    "queryShapeHash": "B5476ADDE1FBD108C2A3FB17928846AAB26D97D002F4B943E1C6F7A9FD033B35",
+    "command": {
+      "aggregate": "pois",
+      "pipeline": [
+        {
+          "$match": {
+            "category": "school",
+            "geom": {
+              "$geoWithin": {
+                "$geometry": {
+                  "type": "Polygon",
+                  "coordinates": [
+                    [
+                      [
+                        20.908379635058747,
+                        52.3070183828532
+                      ],
+                      [
+                        20.96703133297724,
+                        52.30605589832948
+                      ],
+                      [
+                        20.968626918206297,
+                        52.342007307235846
+                      ],
+                      [
+                        20.909927715700917,
+                        52.3429710331692
+                      ],
+                      [
+                        20.908379635058747,
+                        52.3070183828532
+                      ]
+                    ]
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "$project": {
+            "_id": 1,
+            "geom": 1,
+            "wkb2180": 1
+          }
+        }
+      ],
+      "cursor": {},
+      "$db": "s100"
+    },
+    "serverInfo": {
+      "host": "emil-OMEN-by-HP-Laptop-17-ck0xxx",
+      "port": 27389,
+      "version": "9.0.8",
+      "gitVersion": "115a0fe2dcd8edd5bacd4557bd2e741a8e080665"
+    },
+    "serverParameters": {
+      "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+      "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+      "internalQueryProhibitBlockingMergeOnMongoS": 0,
+      "internalQueryFrameworkControl": "trySbeRestricted",
+      "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+    },
+    "ok": 1.0
+  },
+  {
+    "explainVersion": "1",
+    "stages": [
+      {
+        "$cursor": {
+          "queryPlanner": {
+            "namespace": "s100.pois",
+            "parsedQuery": {
+              "$and": [
+                {
+                  "category": {
+                    "$eq": "restaurant"
+                  }
+                },
+                {
+                  "geom": {
+                    "$geoWithin": {
+                      "$centerSphere": [
+                        [
+                          20.963992100000002,
+                          52.336256600000006
+                        ],
+                        4.703595114532541e-05
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "indexFilterSet": false,
+            "queryHash": "31AD8944",
+            "planCacheShapeHash": "31AD8944",
+            "planCacheKey": "34B688FE",
+            "optimizationTimeMillis": 1,
+            "optimizationTimeMicros": 1108,
+            "cursorType": "emptyDocuments",
+            "maxIndexedOrSolutionsReached": false,
+            "maxIndexedAndSolutionsReached": false,
+            "maxScansToExplodeReached": false,
+            "prunedSimilarIndexes": false,
+            "winningPlan": {
+              "isCached": false,
+              "stage": "FETCH",
+              "filter": {
+                "$and": [
+                  {
+                    "geom": {
+                      "$geoWithin": {
+                        "$centerSphere": [
+                          [
+                            20.963992100000002,
+                            52.336256600000006
+                          ],
+                          4.703595114532541e-05
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "category": {
+                      "$eq": "restaurant"
+                    }
+                  }
+                ]
+              },
+              "nss": "s100.pois",
+              "inputStage": {
+                "stage": "IXSCAN",
+                "nss": "s100.pois",
+                "keyPattern": {
+                  "geom": "2dsphere"
+                },
+                "indexName": "geom_2dsphere",
+                "isMultiKey": false,
+                "multiKeyPaths": {
+                  "geom": []
+                },
+                "isUnique": false,
+                "isSparse": false,
+                "isPartial": false,
+                "indexVersion": 2,
+                "direction": "forward",
+                "indexBounds": {
+                  "geom": [
+                    "[5116089176692883456, 5116089176692883456]",
+                    "[5120592776320253952, 5120592776320253952]",
+                    "[5123970476040781824, 5123970476040781824]",
+                    "[5124744532226736128, 5124744532226736128]",
+                    "[5124753603197665280, 5124753603197665280]",
+                    "[5124753650442305536, 5124753650442305536]",
+                    "[5124753651516047360, 5124753651516047360]",
+                    "[5124753651516047361, 5124753652052918271]",
+                    "[5124753652052918273, 5124753652589789183]",
+                    "[5124753652589789185, 5124753652724006911]",
+                    "[5124753652858224640, 5124753652858224640]",
+                    "[5124753653663531008, 5124753653663531008]",
+                    "[5124753654737272832, 5124753654737272832]",
+                    "[5124753655811014656, 5124753655811014656]",
+                    "[5124753655811014657, 5124753656347885567]",
+                    "[5124753656347885569, 5124753656884756479]",
+                    "[5124753656884756481, 5124753659032240127]",
+                    "[5124753659032240128, 5124753659032240128]",
+                    "[5124753659032240129, 5124753661179723775]",
+                    "[5124753661716594689, 5124753662253465599]",
+                    "[5124753662253465600, 5124753662253465600]",
+                    "[5124753671917142016, 5124753671917142016]",
+                    "[5124754427831386112, 5124754427831386112]",
+                    "[5124755183745630208, 5124755183745630208]",
+                    "[5124755195019919361, 5124755195556790271]",
+                    "[5124755195556790272, 5124755195556790272]",
+                    "[5124755195556790273, 5124755196093661183]",
+                    "[5124755196093661185, 5124755196227878911]",
+                    "[5124755196227878913, 5124755196362096639]",
+                    "[5124755196362096640, 5124755196362096640]",
+                    "[5124755196630532096, 5124755196630532096]",
+                    "[5124755196630532097, 5124755198778015743]",
+                    "[5124755200925499392, 5124755200925499392]",
+                    "[5124755203609853953, 5124755204146724863]",
+                    "[5124755204146724864, 5124755204146724864]",
+                    "[5124755205220466688, 5124755205220466688]",
+                    "[5124755252465106944, 5124755252465106944]",
+                    "[5124757726366269440, 5124757726366269440]",
+                    "[5124762124412780544, 5124762124412780544]",
+                    "[5124814900970913792, 5124814900970913792]",
+                    "[5134103575202365440, 5134103575202365440]"
+                  ]
+                }
+              }
+            },
+            "rejectedPlans": [
+              {
+                "isCached": false,
+                "stage": "FETCH",
+                "filter": {
+                  "geom": {
+                    "$geoWithin": {
+                      "$centerSphere": [
+                        [
+                          20.963992100000002,
+                          52.336256600000006
+                        ],
+                        4.703595114532541e-05
+                      ]
+                    }
+                  }
+                },
+                "nss": "s100.pois",
+                "inputStage": {
+                  "stage": "IXSCAN",
+                  "nss": "s100.pois",
+                  "keyPattern": {
+                    "category": 1
+                  },
+                  "indexName": "category_1",
+                  "isMultiKey": false,
+                  "multiKeyPaths": {
+                    "category": []
+                  },
+                  "isUnique": false,
+                  "isSparse": false,
+                  "isPartial": false,
+                  "indexVersion": 2,
+                  "direction": "forward",
+                  "indexBounds": {
+                    "category": [
+                      "[\"restaurant\", \"restaurant\"]"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "executionStats": {
+            "executionSuccess": true,
+            "nReturned": 0,
+            "executionTimeMillis": 1,
+            "executionTimeMicros": 1478,
+            "totalKeysExamined": 34,
+            "totalDocsExamined": 19,
+            "executionStages": {
+              "isCached": false,
+              "stage": "FETCH",
+              "filter": {
+                "$and": [
+                  {
+                    "geom": {
+                      "$geoWithin": {
+                        "$centerSphere": [
+                          [
+                            20.963992100000002,
+                            52.336256600000006
+                          ],
+                          4.703595114532541e-05
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "category": {
+                      "$eq": "restaurant"
+                    }
+                  }
+                ]
+              },
+              "nReturned": 0,
+              "executionTimeMillisEstimate": 0,
+              "works": 36,
+              "advanced": 0,
+              "needTime": 34,
+              "needYield": 0,
+              "saveState": 3,
+              "restoreState": 2,
+              "isEOF": 1,
+              "nss": "s100.pois",
+              "docsExamined": 19,
+              "alreadyHasObj": 0,
+              "inputStage": {
+                "stage": "IXSCAN",
+                "nReturned": 19,
+                "executionTimeMillisEstimate": 0,
+                "works": 35,
+                "advanced": 19,
+                "needTime": 15,
+                "needYield": 0,
+                "saveState": 3,
+                "restoreState": 2,
+                "isEOF": 1,
+                "nss": "s100.pois",
+                "keyPattern": {
+                  "geom": "2dsphere"
+                },
+                "indexName": "geom_2dsphere",
+                "isMultiKey": false,
+                "multiKeyPaths": {
+                  "geom": []
+                },
+                "isUnique": false,
+                "isSparse": false,
+                "isPartial": false,
+                "indexVersion": 2,
+                "direction": "forward",
+                "indexBounds": {
+                  "geom": [
+                    "[5116089176692883456, 5116089176692883456]",
+                    "[5120592776320253952, 5120592776320253952]",
+                    "[5123970476040781824, 5123970476040781824]",
+                    "[5124744532226736128, 5124744532226736128]",
+                    "[5124753603197665280, 5124753603197665280]",
+                    "[5124753650442305536, 5124753650442305536]",
+                    "[5124753651516047360, 5124753651516047360]",
+                    "[5124753651516047361, 5124753652052918271]",
+                    "[5124753652052918273, 5124753652589789183]",
+                    "[5124753652589789185, 5124753652724006911]",
+                    "[5124753652858224640, 5124753652858224640]",
+                    "[5124753653663531008, 5124753653663531008]",
+                    "[5124753654737272832, 5124753654737272832]",
+                    "[5124753655811014656, 5124753655811014656]",
+                    "[5124753655811014657, 5124753656347885567]",
+                    "[5124753656347885569, 5124753656884756479]",
+                    "[5124753656884756481, 5124753659032240127]",
+                    "[5124753659032240128, 5124753659032240128]",
+                    "[5124753659032240129, 5124753661179723775]",
+                    "[5124753661716594689, 5124753662253465599]",
+                    "[5124753662253465600, 5124753662253465600]",
+                    "[5124753671917142016, 5124753671917142016]",
+                    "[5124754427831386112, 5124754427831386112]",
+                    "[5124755183745630208, 5124755183745630208]",
+                    "[5124755195019919361, 5124755195556790271]",
+                    "[5124755195556790272, 5124755195556790272]",
+                    "[5124755195556790273, 5124755196093661183]",
+                    "[5124755196093661185, 5124755196227878911]",
+                    "[5124755196227878913, 5124755196362096639]",
+                    "[5124755196362096640, 5124755196362096640]",
+                    "[5124755196630532096, 5124755196630532096]",
+                    "[5124755196630532097, 5124755198778015743]",
+                    "[5124755200925499392, 5124755200925499392]",
+                    "[5124755203609853953, 5124755204146724863]",
+                    "[5124755204146724864, 5124755204146724864]",
+                    "[5124755205220466688, 5124755205220466688]",
+                    "[5124755252465106944, 5124755252465106944]",
+                    "[5124757726366269440, 5124757726366269440]",
+                    "[5124762124412780544, 5124762124412780544]",
+                    "[5124814900970913792, 5124814900970913792]",
+                    "[5134103575202365440, 5134103575202365440]"
+                  ]
+                },
+                "keysExamined": 34,
+                "seeks": 16,
+                "dupsTested": 0,
+                "dupsDropped": 0,
+                "peakTrackedMemBytes": 0
+              }
+            }
+          }
+        },
+        "nReturned": 0,
+        "executionTimeMillisEstimate": 2
+      },
+      {
+        "$group": {
+          "_id": {
+            "$const": null
+          },
+          "n": {
+            "$sum": {
+              "$const": 1
+            }
+          },
+          "$willBeMerged": false
+        },
+        "nReturned": 0,
+        "executionTimeMillisEstimate": 2,
+        "maxAccumulatorMemoryUsageBytes": {
+          "n": 0
+        },
+        "totalOutputDataSizeBytes": 0,
+        "usedDisk": false,
+        "spills": 0,
+        "spilledDataStorageSize": 0,
+        "spilledBytes": 0,
+        "spilledRecords": 0,
+        "peakTrackedMemBytes": 0
+      },
+      {
+        "$project": {
+          "n": true,
+          "_id": false
+        },
+        "nReturned": 0,
+        "executionTimeMillisEstimate": 2,
+        "expressionEvaluationPeakMemoryBytes": 0
+      }
+    ],
+    "queryShapeHash": "318619E293537D4EDEC54E3250A8785F4EBFA9D2A44D47F7F8BAC19C117D3C60",
+    "serverInfo": {
+      "host": "emil-OMEN-by-HP-Laptop-17-ck0xxx",
+      "port": 27389,
+      "version": "9.0.8",
+      "gitVersion": "115a0fe2dcd8edd5bacd4557bd2e741a8e080665"
+    },
+    "serverParameters": {
+      "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+      "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+      "internalQueryProhibitBlockingMergeOnMongoS": 0,
+      "internalQueryFrameworkControl": "trySbeRestricted",
+      "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+    },
+    "command": {
+      "aggregate": "pois",
+      "pipeline": [
+        {
+          "$match": {
+            "category": "restaurant",
+            "geom": {
+              "$geoWithin": {
+                "$centerSphere": [
+                  [
+                    20.963992100000002,
+                    52.336256600000006
+                  ],
+                  4.703595114532541e-05
+                ]
+              }
+            }
+          }
+        },
+        {
+          "$count": "n"
+        }
+      ],
+      "cursor": {},
+      "$db": "s100"
+    },
+    "ok": 1.0
+  }
+]

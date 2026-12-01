@@ -12,7 +12,7 @@ mkdir -p "$RAW" data/processed
 
 ogr() {
   rm -f "$RAW/$1"
-  docker run --rm -v "$PWD/$RAW":/d "$GDAL_IMG" \
+  sudo docker run --rm -v "$PWD/$RAW":/d "$GDAL_IMG" \
     ogr2ogr -f CSV "/d/$1" /d/region.osm.pbf -dialect OGRSQL -sql "$2" \
     -spat $BBOX -t_srs EPSG:2180 -lco GEOMETRY=AS_WKT
 }

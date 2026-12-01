@@ -1,0 +1,17 @@
+Limit  (cost=44076.88..44078.05 rows=10 width=12) (actual time=65.992..70.734 rows=10 loops=1)
+  Buffers: shared hit=19796
+  ->  Gather Merge  (cost=44076.88..76212.86 rows=275432 width=12) (actual time=65.991..70.730 rows=10 loops=1)
+        Workers Planned: 2
+        Workers Launched: 2
+        Buffers: shared hit=19796
+        ->  Sort  (cost=43076.85..43421.14 rows=137716 width=12) (actual time=49.990..49.991 rows=9 loops=3)
+              Sort Key: (st_area(geom)) DESC
+              Sort Method: top-N heapsort  Memory: 25kB
+              Buffers: shared hit=19796
+              Worker 0:  Sort Method: top-N heapsort  Memory: 25kB
+              Worker 1:  Sort Method: top-N heapsort  Memory: 25kB
+              ->  Parallel Index Scan using areas_kind_btree on areas  (cost=0.42..40100.86 rows=137716 width=12) (actual time=0.052..40.449 rows=110669 loops=3)
+                    Index Cond: (kind = 'building'::text)
+                    Buffers: shared hit=19780
+Planning Time: 0.090 ms
+Execution Time: 70.754 ms

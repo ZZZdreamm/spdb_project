@@ -35,7 +35,7 @@ Tabele (w schematach `s10`, `s25`, `s50`, `s100`, `s10_noidx`): `pois(id, osm_id
 | `pois_cat_geom_gist (category, geom)`, `areas_kind_geom_gist (kind, geom)` | GiST kompozytowy (`btree_gist`) | wariant `*_comp`: atrybut + geometria w jednym indeksie |
 
 `s10_noidx` ma te same dane bez indeksów (wpływ indeksu przestrzennego). Niepoprawne geometrie `areas`
-(51 z 534 885) są odrzucane (`ST_IsValid`), tak samo jak w MySQL; kontrola liczności w ostatnim zapytaniu `01_load.sql`.
+(50 z 536 143) są odrzucane (`ST_IsValid`), tak samo jak w MySQL; kontrola liczności w ostatnim zapytaniu `01_load.sql`.
 Schematy `s10_comp … s100_comp` = indeksy podstawowe + kompozytowe.
 
 ## Uwagi do dokumentacji

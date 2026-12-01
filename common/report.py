@@ -59,15 +59,24 @@ def read(path):
     return p.read_text().strip() if p.exists() else ""
 
 
-md = ["# Zestawienie wyników – wydajność modułów przestrzennych", ""]
+def dataset(db):
+    lines = read(f"{db}/env.txt").splitlines()
+    return tuple(line for line in lines if line.startswith(("params SHA-256 =", "manifest SHA-256 =")))
 
-any_db = DBS[0]
+
+def comparable(left, right):
+    a, b = dataset(left), dataset(right)
+    if not a and not b and "mongodb" not in (left, right):
+        return True
+    return len(a) == 2 and set(a) == set(b)
+
+md = ["# Zestawienie wyników – wydajność modułów przestrzennych", ""]
 n_units = {d: S[(d, 100, "idx", "Q1a")]["n"] for d in DBS if (d, 100, "idx", "Q1a") in S}
 n_samp = {d: S[(d, 100, "idx", "Q1a")]["samples"] for d in DBS if (d, 100, "idx", "Q1a") in S}
 md += ["## 1. Protokół i dane", "",
        "* Dane: OpenStreetMap, Warszawa; skale 10/25/50/100 % (deterministyczne podzbiory), układ EPSG:2180, tylko poprawne geometrie.",
-       "* Liczności (POI / drogi / obszary): 10 % – 6 799 / 37 078 / 53 286; 25 % – 17 095 / 91 970 / 134 040; "
-       "50 % – 34 367 / 184 454 / 268 102; 100 % – 68 741 / 368 902 / 534 834.",
+       "* Testy trzech silników wykonano na tym samym komputerze, na wspólnych danych i parametrach. "
+       "MySQL działał na SSD. W PostgreSQL mierzone tabele i indeksy były na SSD, nieaktywne skale i katalog roboczy na tmpfs.",
        "* Każde zapytanie: 20 zestawów parametrów × 3 powtórzenia × N niezależnych przebiegów całości (po 1 przebiegu rozgrzewającym); "
        "wariant bez indeksów: 10 zestawów.",
        "* Podawana średnia = średnia z jednostek (przebieg, zestaw parametrów), „±” = przedział ufności 95 % średniej (1,96·sd/√n). "
@@ -79,6 +88,16 @@ for d in DBS:
     e = read(f"{d}/env.txt")
     if e:
         md += [f"**{NAME[d]}:** `" + e.splitlines()[0][:110] + "`  ", ""]
+
+if "mongodb" in DBS:
+    md += ["MongoDB używa GeoJSON w WGS84. Q5 agreguje pola obliczone przy imporcie w EPSG:2180. "
+           "Q7 obejmuje wywołania z klienta. Czasy pochodzą z maszyny opisanej w `mongodb/env.txt`.", ""]
+    if any(not comparable("mongodb", d) for d in DBS if d != "mongodb"):
+        md += ["**MongoDB ma odrębną lub niepotwierdzoną migawkę danych i parametrów.** "
+               "Tabela czasów pokazuje pomiary osobno. Ilorazy między silnikami i wybór najszybszego "
+               "uwzględniają wyłącznie silniki porównywalne z bazą odniesienia.", ""]
+    mongo_env = read("mongodb/env.txt")
+    md += ["* " + line for line in mongo_env.splitlines() if line.startswith("liczności ")] + [""]
 
 md += ["## 2. Średni czas zapytania [ms] (indeksy podstawowe)", ""]
 hdr = ["Zapytanie"] + [f"{NAME[d]} {s}%" for d in DBS for s in SCALES]
@@ -93,14 +112,14 @@ for q in QUERIES:
 md += [table(hdr, rows), ""]
 
 md += ["### 2b. Estymata odporna: mediana ze średnich poszczególnych przebiegów [ms]", "",
-       "Używana w sekcjach 3–5. Odporna na pojedynczy przebieg zakłócony przez inne obciążenie maszyny (WSL2, współdzielony host).", ""]
+       "Używana w sekcjach 3–5. Odporna na pojedynczy przebieg zakłócony przez inne obciążenie maszyny (np. inne procesy).", ""]
 md += [table(["Zapytanie"] + [f"{NAME[d]} {s}%" for d in DBS for s in SCALES],
              [[qlabel(q)] + [fmt(g(d, s, "idx", q, R)) for d in DBS for s in SCALES] for q in QUERIES]), ""]
 
 if len(DBS) > 1:
     md += ["## 3. Porównanie systemów (stosunek czasów – mediany ze średnich przebiegów; >1 = pierwszy wolniejszy)", ""]
     base = DBS[0]
-    others = DBS[1:]
+    others = [d for d in DBS[1:] if comparable(base, d)]
     hdr = ["Zapytanie"] + [f"{NAME[o]}/{NAME[base]} {s}%" for o in others for s in SCALES] + ["szybszy @100 %"]
     rows = []
     for q in QUERIES:
@@ -108,8 +127,9 @@ if len(DBS) > 1:
         for o in others:
             for s in SCALES:
                 row.append(fr(ratio(g(o, s, "idx", q, R), g(base, s, "idx", q, R))))
-        best = min(((g(d, 100, "idx", q, R), d) for d in DBS if g(d, 100, "idx", q, R) is not None))[1]
-        row.append(NAME[best])
+        eligible = [(g(d, 100, "idx", q, R), d) for d in [base, *others]
+                    if g(d, 100, "idx", q, R) is not None]
+        row.append(NAME[min(eligible)[1]] if len(eligible) > 1 else "–")
         rows.append(row)
     md += [table(hdr, rows), ""]
 
@@ -143,12 +163,11 @@ if any(k[2] == "comp" for k in S):
                     + [fr(ratio(g("postgres", s, "idx", q, R), g("postgres", s, "comp", q, R))) for s in SCALES])
     md += [table(hdr, rows), ""]
 
-sz = read("postgres/sizes.csv")
-szm = read("mysql/sizes.csv")
-if sz or szm:
+sizes = {d: read(f"{d}/sizes.csv") for d in DBS}
+if any(sizes.values()):
     md += ["### 5c. Rozmiary tabel i indeksów (skala 100 %, MB)", ""]
     rows = []
-    for d, txt in (("postgres", sz), ("mysql", szm)):
+    for d, txt in sizes.items():
         for r in csv.DictReader(txt.splitlines()) if txt else []:
             rows.append([NAME[d], r["variant"], r["data_mb"], r["index_mb"]])
     md += [table(["SZBD", "wariant", "dane [MB]", "indeksy [MB]"], rows), "",
@@ -159,11 +178,33 @@ md += ["## 6. Powtarzalność: rozrzut średnich między niezależnymi przebiega
 hdr = ["Zapytanie"] + [f"{NAME[d]} {s}%" for d in DBS for s in (10, 100)]
 md += [table(hdr, [[qlabel(q)] + [f"{g(d, s, 'idx', q, 'run_spread_pct'):.1f}" if g(d, s, 'idx', q) is not None else "–" for d in DBS for s in (10, 100)] for q in QUERIES]), ""]
 md += ["## 7. Uwagi interpretacyjne", "",
-       "* Pomiary na współdzielonej maszynie (WSL2 + inne procesy) – stąd rozrzut między przebiegami; wnioski opieraj na sekcjach 3–5 (mediana ze średnich przebiegów) i trendach, nie na różnicach <20–30 %.",
-       "* PostgreSQL domyślnie używa zapytań równoległych (`max_parallel_workers_per_gather=2`). Od skali 25 % część zapytań (np. Q5a, Q2b, Q6) dostaje plan `Gather`, "
-       "którego narzut startowy zawyża czas zapytań rzędu kilku ms (skok 2,6 → 13 ms w Q5a między 10 % a 25 %). MySQL 8.4 wykonuje te zapytania jednowątkowo.",
-       "* Q2b @100 % w PG: w pełnym zbiorze pojawiają się duże wielokąty (tereny), których przecięcie i odczyt geometrii są kosztowne – stąd skok względem 50 %.",
+       "* Rozrzut średnich z trzech przebiegów podano w sekcji 6. W Q5 MongoDB agreguje pola zapisane przy imporcie, a silniki SQL liczą pola podczas zapytania.",
        "* MySQL: brak ST_DWithin i kNN z indeksem oraz korelowanego LATERAL z indeksem – zapytania Q4a, Q7a–c zapisane alternatywnie (patrz `mysql/queries.sql`).", ""]
+if "mongodb" in DBS:
+    md += ["### MongoDB", ""]
+    raw_path = RES / "mongodb" / "results.csv"
+    if raw_path.exists():
+        with raw_path.open(newline="") as raw:
+            counts = {(r["variant"], r["param_idx"]): int(r["rows"])
+                      for r in csv.DictReader(raw) if r["query"] == "Q6" and r["scale"] == "10"
+                      and r["run"] == "1" and r["rep"] == "0" and r["rows"] != "-1"}
+        diffs = [abs(n - counts["idx", i]) for (variant, i), n in counts.items()
+                 if variant == "noidx" and ("idx", i) in counts]
+        if diffs:
+            md += [f"W Q6 przy skali 10% liczności różnią się w {sum(d > 0 for d in diffs)} "
+                   f"z {len(diffs)} wspólnych zestawów parametrów (maksymalna różnica {max(diffs)}). "
+                   "Wariant z indeksem stosuje odległość sferyczną, a skan bez indeksu "
+                   "odległość w EPSG:2180. Próg wyboru dróg wynosi 1 km.", ""]
+    for q in ("Q4a", "Q5a", "Q7c"):
+        small = g("mongodb", 10, "idx", q, R)
+        full = g("mongodb", 100, "idx", q, R)
+        if small is not None and full is not None:
+            md.append(f"* {qlabel(q)} przy wzroście skali z 10% do 100%: "
+                      f"{fmt(small)} ms → {fmt(full)} ms ({fr(ratio(full, small))}).")
+    md += ["", "Q4a pobiera sąsiadów przez indeks 2dsphere. W Q5a silnik sumuje zapisany atrybut "
+           "area_m2. W Q7c z indeksem klient wysyła jedno dodatkowe zapytanie na budynek, "
+           "więc liczba budynków w oknie wpływa również na liczbę przejść między klientem a serwerem.", ""]
+
 md += ["Liczba przekroczeń limitu czasu: " + (", ".join(f"{NAME[d]}: {int(sum(r['timeouts'] for k, r in S.items() if k[0] == d))}" for d in DBS)), ""]
 
 (RES / "REPORT.md").write_text("\n".join(md), encoding="utf-8")
